@@ -193,20 +193,21 @@ final readonly class EigeneAuswahlListe implements Liste
         }
 
         $anzahl = count($zeilen);
-        $info = match ($anzahl) {
-            0 => 'Kein Mitglied passt zu dieser Auswahl.',
-            1 => '1 Mitglied passt zu dieser Auswahl.',
-            default => $anzahl . ' Mitglieder passen zu dieser Auswahl.',
-        };
-        if ($alterVon !== null || $alterBis !== null || $jahrVon !== null || $jahrBis !== null) {
-            $info .= ' Mitglieder ohne Geburtsdatum sind nicht dabei.';
+        // With no hits the general "empty" message of the list view is enough.
+        $infos = [];
+        if ($anzahl > 0) {
+            $info = $anzahl === 1 ? '1 Mitglied passt zu dieser Auswahl.' : $anzahl . ' Mitglieder passen zu dieser Auswahl.';
+            if ($alterVon !== null || $alterBis !== null || $jahrVon !== null || $jahrBis !== null) {
+                $info .= ' Mitglieder ohne Geburtsdatum sind nicht dabei.';
+            }
+            $infos[] = $info;
         }
 
         return new ListenErgebnis(
             $spalten,
             $zeilen,
             filterbeschreibung: $this->beschreibungDerFilter($filter, $alterVon, $alterBis, $jahrVon, $jahrBis),
-            infos: [$info],
+            infos: $infos,
         );
     }
 

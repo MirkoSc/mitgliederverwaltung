@@ -162,6 +162,13 @@ final class EigeneAuswahlTest extends AppTestCase
         self::assertSame(['7 Mitglieder passen zu dieser Auswahl.'], $this->ansicht()->ergebnis->infos);
     }
 
+    public function testNoHitsGivesNoInfoOfItsOwn(): void
+    {
+        $ergebnis = $this->ansicht(['alter_von' => '120'])->ergebnis;
+        self::assertSame([], $ergebnis->zeilen);
+        self::assertSame([], $ergebnis->infos, 'the general empty message of the list view is enough');
+    }
+
     public function testYearOfBirthFromAndToIncluded(): void
     {
         self::assertSame(['Kicker Karl', 'Kicker Kim'], $this->namen(['jahrgang_von' => '2012', 'jahrgang_bis' => '2013']), '31.12.2013 is in, 01.01.2014 out');
