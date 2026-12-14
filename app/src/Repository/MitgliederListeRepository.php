@@ -107,6 +107,57 @@ final readonly class MitgliederListeRepository
     }
 
     /**
+     * Every member of the filter in its order, without paging, with the
+     * plain columns a list built from them may show (the list "Eigene
+     * Auswahl", 09 section 2, issue #146) - never bank or fee columns.
+     * Former members only as the filter says. Department names per member
+     * in the order of the settings.
+     *
+     * @return list<array{id: int, mitgliedsnummer: int, nachname: string, vorname: string,
+     *     geschlecht: ?string, geburtsdatum: ?\DateTimeImmutable, aktiv: bool, strasse: string,
+     *     plz: string, ort: string, telefon: string, handy: string, email: string,
+     *     eintrittsdatum: ?\DateTimeImmutable, abteilungen: list<string>}>
+     */
+    public function auswahl(MitgliederFilter $filter, ?\DateTimeImmutable $stichtag = null): array
+    {
+        [$bedingung, $werte] = $this->bedingungen($filter, $stichtag ?? new \DateTimeImmutable());
+        $stmt = $this->pdo->prepare(
+            'SELECT m.id, m.mitgliedsnummer, m.nachname, m.vorname, m.geschlecht, m.geburtsdatum, m.aktiv,
+                    m.strasse, m.plz, m.ort, m.telefon, m.handy, m.email, m.eintrittsdatum
+             FROM mitglied m LEFT JOIN beitragsart b ON b.id = m.beitragsart_id' . $bedingung
+            . ' ORDER BY ' . self::reihenfolge($filter),
+        );
+        $stmt->execute($werte);
+        $zeilen = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $abteilungen = [];
+        foreach (array_chunk(array_map(static fn(array $z): int => (int) $z['id'], $zeilen), 1000) as $teil) {
+            $abteilungen += $this->abteilungen($teil);
+        }
+
+        return array_map(
+            static fn(array $z): array => [
+                'id' => (int) $z['id'],
+                'mitgliedsnummer' => (int) $z['mitgliedsnummer'],
+                'nachname' => (string) $z['nachname'],
+                'vorname' => (string) $z['vorname'],
+                'geschlecht' => $z['geschlecht'] === null ? null : (string) $z['geschlecht'],
+                'geburtsdatum' => Zeilen::datum($z['geburtsdatum']),
+                'aktiv' => (bool) $z['aktiv'],
+                'strasse' => (string) $z['strasse'],
+                'plz' => (string) $z['plz'],
+                'ort' => (string) $z['ort'],
+                'telefon' => (string) $z['telefon'],
+                'handy' => (string) $z['handy'],
+                'email' => (string) $z['email'],
+                'eintrittsdatum' => Zeilen::datum($z['eintrittsdatum']),
+                'abteilungen' => $abteilungen[(int) $z['id']] ?? [],
+            ],
+            $zeilen,
+        );
+    }
+
+    /**
      * The WHERE clause (with a leading blank, or '') and its values.
      *
      * @return array{string, list<string|int>}

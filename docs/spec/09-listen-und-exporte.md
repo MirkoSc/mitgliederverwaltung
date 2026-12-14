@@ -72,10 +72,15 @@ Gesamtexport mit Häkchen „Ehemalige einschließen".
 
 Eine Liste ist eine Klasse `app/src/Listen/<Name>Liste.php`, die `Liste`
 implementiert (05 §6) und nur sagt, **was** sie zeigt: `filter()`
-(`ListenFilter::auswahl/haken/jahr/datum`; Werte kommen immer validiert an),
+(`ListenFilter::auswahl/haken/jahr/datum`, seit #146 auch `zahl` – ganze Zahl
+in einem Bereich oder „nicht gesetzt“, zwei davon ergeben „von/bis“ – und
+`mehrfach` – Häkchen, Wert = gewählte Schlüssel kommagetrennt in der
+Reihenfolge der Optionen, nichts gewählt = Vorbelegung; Werte kommen immer
+validiert an, ungültige gelten als nicht gesetzt),
 `ergebnis($filter, $konto)` mit `Spalte`n (Text, Datum, Zahl, Geld in Cent),
 `ListenZeile`n (Werte nach Spaltenschlüssel, Mitglied-ID für den Klick,
-optional eine Marke wie „rund"), Hinweisen über der Tabelle, optional einer
+optional eine Marke wie „rund"), Hinweisen über der Tabelle (Warnungen in
+`hinweise`, reine Information wie die Zahl der Treffer in `infos`), optional einer
 `ListenNavigation` (Zurück/Vor durch Zeiträume) und optional einer
 `filterbeschreibung` für den Kopf des PDF, sowie `dateiname()` (ohne
 Personendaten). Seite, Sortierung, Blättern und Export sind für alle gleich
@@ -95,12 +100,58 @@ Export (csv, xlsx und PDF) zeigen genau das, was es liefert.
 | **Auffälligkeiten** | alle Hinweise aller Mitglieder (07 §6): Name, Hinweis | Art des Hinweises | alle (Hinweise zur Bankverbindung für Nur lesen nur als Kurzbezeichnung) |
 | **BLSV-Meldung** | §4 | Stichtag | alle |
 | **Alle Mitglieder** | Gesamtexport §5 | Ehemalige einschließen | alle (Beitragsspalten mit `beitraege.sehen`, Bankspalten nur mit `bankdaten.sehen` – nicht Nur lesen) |
+| **Eigene Auswahl** | Name, Vorname und die angehakten Spalten (unten) | Abteilung, Status, Geschlecht, Alter von/bis, Jahrgang von/bis, Spalten | alle (keine Bank- und Beitragsspalten) |
 
 ¹ Damit ein Brief geschrieben, ein Geschenk vorbeigebracht oder angerufen
 werden kann: nach den Spalten der Ansicht `Straße` · `PLZ` · `Ort` ·
 `Telefon` · `Handy` · `E-Mail` (Namen und Reihenfolge wie im Gesamtexport,
 ohne Anrede und Titel), nur im Export, nicht in der Tabelle
 (`App\Listen\KontaktSpalten`).
+
+### Eigene Auswahl (#146)
+
+Eine Mitgliederliste zum Zusammenklicken und Exportieren, z. B. „alle aus
+Gymnastik, die aktiv und über 67 sind“ – vor allem als Liste für Trainer
+zum Ankreuzen, wer noch dabei ist. Was danach passiert, macht man von Hand;
+aus der Liste heraus wird nichts geändert. Nichts wird gespeichert, jedes
+Mal neu zusammengeklickt (Mirko, 14.12.2026). Umsetzung
+`EigeneAuswahlListe`, Schlüssel `eigene-auswahl`, Recht `listen.sehen`,
+Reiter nach den übrigen Listen.
+
+- **Filter** (alle UND, Ehemalige immer ausgeblendet; ein vermerkter
+  Austritt in der Zukunft zählt noch nicht): **Abteilung** (alle oder eine,
+  inaktive mit „(inaktiv)“), **Status** (nur aktive – Standard –, nur
+  passive, aktive und passive; das Häkchen „aktiv“ am Mitglied),
+  **Geschlecht** (alle, männlich, weiblich, divers, ohne Angabe), **Alter
+  von/bis** in vollen Jahren am heutigen Tag (`Alter::am`, 0–130) und
+  **Jahrgang von/bis** (Geburtsjahr, 1900–2200), alle Grenzen
+  einschließlich. Ohne Geburtsdatum fällt man heraus, sobald Alter oder
+  Jahrgang gesetzt ist; der Hinweis über der Tabelle sagt das.
+- Gefiltert wird in SQL mit denselben Bedingungen wie die Mitgliederliste
+  (`MitgliederListeRepository::auswahl()`, Alter über
+  `Alter::spaetestesGeburtsdatum`, Jahrgang als `geburtsdatum` vom 1.1.
+  bis 31.12.); sortiert nach Name, Vorname.
+- **Spalten** als Häkchen (aufklappbar über dem Filter-Knopf): **Name und
+  Vorname immer** vorne, danach in fester Reihenfolge die gewählten aus
+  Mitgliedsnummer, Geburtsdatum, Alter, Geschlecht, Status, Abteilungen,
+  Straße, PLZ, Ort, Telefon, Handy, E-Mail, Eintrittsdatum und der leeren
+  Spalte **„noch dabei?“** zum Ankreuzen auf Papier. **Vorbelegt** (auch,
+  wenn nichts gewählt ist): Geburtsdatum, Status, „noch dabei?“. Bank- und
+  Beitragsspalten werden gar nicht angeboten – ein manipulierter Parameter
+  fällt weg. Ansicht und Export zeigen genau die gewählten Spalten (keine
+  Spalten „nur im Export“).
+- Über der Tabelle steht die Zahl der Treffer („12 Mitglieder passen zu
+  dieser Auswahl.“). Die Kopfzeile des PDF beschreibt die Filter, z. B.
+  „Gymnastik · nur aktive · Alter ab 67“ oder „Fußball · nur aktive ·
+  Jahrgang 2012 bis 2013“. Dateiname `eigene-auswahl-JJJJ-MM-TT`.
+- Die Filterwerte (Abteilungs-ID, Status, Geschlecht, Zahlen, Spalten)
+  sind **Auswahlkriterien, keine Personendaten** und stehen wie bei den
+  anderen Listen in der Adresse, z. B.
+  `/app/listen/eigene-auswahl?abteilung=3&jahrgang_von=2012&jahrgang_bis=2013`.
+  Das weicht bewusst von der Erweiterten Suche ab (07 §8), die Alter und
+  Daten nur im POST trägt: dort stehen sie neben Namen und Anschriften und
+  zusammen mit dem Suchtext, hier gibt es keinen Freitext, und ein Link
+  soll eine Auswahl vorbelegen können (Vorlagen, #147).
 
 ### Auffälligkeiten
 
@@ -278,7 +329,15 @@ xlsx keine Bankspalten und keine Bankdaten (`GesamtexportBlsvTest`,
 `/app/listen` liefert die Geburtstagsliste; Personen-Links zeigen auf die
 Listenseite mit `mitglied=<id>`, Sortieren und Filter behalten die Person,
 Speichern in der geöffneten Person bleibt auf der Liste, htmx tauscht nur
-den Bereich `listen-bereich` – `ListenMitgliedTest`. Auffälligkeiten mit den
+den Bereich `listen-bereich` – `ListenMitgliedTest`. Eigene Auswahl (#146): Standard nur aktive ohne
+Ehemalige, „nur passive“ und „beide“; Abteilung + Status + Alter mit
+Grenzen einschließlich, ohne Geburtsdatum heraus; Jahrgang von/bis;
+Geschlecht inkl. „ohne Angabe“; Ansicht, csv, xlsx und PDF mit genau Name,
+Vorname und den gewählten Spalten in derselben Reihenfolge, „noch dabei?“
+leer, ohne Wahl die Vorbelegung; ungültige Werte ignoriert; alle vier
+Rollen, keine Bank- oder Beitragsspalten auch per Parameter; Audit-Eintrag;
+Zeile öffnet das Mitglied auf der Listenseite – `EigeneAuswahlTest`,
+`ListenFilterZahlUndMehrfachTest`. Auffälligkeiten mit den
 Karten-Hinweisen (#108): Filter je Art, Link öffnet den Reiter „Daten",
 gefundene Anschriften erscheinen nicht – `KarteSeiteTest`.
 Zu §7 (`MitgliederstatistikTest`, `BeitragsstatistikTest`,

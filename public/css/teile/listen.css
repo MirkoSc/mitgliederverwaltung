@@ -10,3 +10,53 @@
 .listen-export-formular .formular-aktionen {
     position: static;
 }
+
+/* Number filters (age, year of birth, issue #146): short fields. On a
+   phone the selections take a line each and the numbers go in pairs, so
+   "von" and "bis" always stand side by side. In em on the PC, so they grow
+   with the large type of the Barrierefrei-Modus. */
+.filter .feld-zahl {
+    flex: 1 1 calc(50% - var(--abstand-4) / 2);
+}
+
+.filter:has(.feld-zahl) > .feld:not(.feld-zahl) {
+    flex-basis: 100%;
+}
+
+@media (min-width: 48rem) {
+    .filter .feld-zahl {
+        flex: 0 1 6.5em;
+    }
+
+    .filter:has(.feld-zahl) > .feld:not(.feld-zahl) {
+        flex-basis: 11rem;
+    }
+
+    /* Large type: the selections in one row, the four numbers in the next. */
+    .modus-barrierefrei .filter:has(.feld-zahl) > .feld:not(.feld-zahl) {
+        flex: 1 1 30%;
+    }
+
+    .modus-barrierefrei .filter .feld-zahl {
+        flex: 0 1 calc(25% - var(--abstand-4) * 3 / 4);
+    }
+}
+
+/* A choice of several (the columns of "Eigene Auswahl"): folded away on
+   its own line, the summary names what is chosen; inside, the boxes in
+   columns as .haken-spalten of the design system. */
+.filter .filter-mehrfach {
+    flex: 1 1 100%;
+}
+
+.filter-mehrfach .haken-spalten {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8em), 1fr));
+    column-gap: var(--abstand-4);
+}
+
+/* A long word ("Mitgliedsnummer") breaks instead of running into the next column. */
+.filter-mehrfach .feld-haken {
+    min-width: 0;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}

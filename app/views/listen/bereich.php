@@ -108,10 +108,21 @@ $versteckt = static function () use ($ansicht): array {
                 <div class="filter">
                     <?php foreach ($liste->filter() as $filter): ?>
                         <?php /** @var ListenFilter $filter */ $wert = $ansicht->filter[$filter->name]; $id = 'filter-' . $filter->name; ?>
-                        <?php if ($filter->art === FilterArt::Haken): ?>
+                        <?php if ($filter->art === FilterArt::Mehrfach): ?>
+                            <?php $gewaehlt = ListenFilter::gewaehlt($wert); ?>
+                            <details class="aufklapper filter-mehrfach">
+                                <summary><?= e($filter->label) ?>: <?= e(implode(', ', array_map(static fn(string $s): string => $filter->optionen[$s] ?? $s, $gewaehlt))) ?></summary>
+                                <fieldset class="feldgruppe haken-spalten">
+                                    <legend class="nur-lesehilfe"><?= e($filter->label) ?></legend>
+                                    <?php foreach ($filter->optionen as $wertOption => $bezeichnung): ?>
+                                        <label class="feld-haken"><input type="checkbox" name="<?= e($filter->name) ?>[]" value="<?= e((string) $wertOption) ?>"<?= in_array((string) $wertOption, $gewaehlt, true) ? ' checked' : '' ?>> <?= e($bezeichnung) ?></label>
+                                    <?php endforeach; ?>
+                                </fieldset>
+                            </details>
+                        <?php elseif ($filter->art === FilterArt::Haken): ?>
                             <label class="feld-haken"><input type="checkbox" name="<?= e($filter->name) ?>" value="1"<?= $wert === true ? ' checked' : '' ?>> <?= e($filter->label) ?></label>
                         <?php else: ?>
-                            <div class="feld">
+                            <div class="feld<?= $filter->art === FilterArt::Zahl ? ' feld-zahl' : '' ?>">
                                 <label for="<?= e($id) ?>"><?= e($filter->label) ?></label>
                                 <?php if ($filter->art === FilterArt::Auswahl): ?>
                                     <select id="<?= e($id) ?>" name="<?= e($filter->name) ?>">
@@ -119,6 +130,8 @@ $versteckt = static function () use ($ansicht): array {
                                             <option value="<?= e((string) $wertOption) ?>"<?= (string) $wertOption === (string) $wert ? ' selected' : '' ?>><?= e($bezeichnung) ?></option>
                                         <?php endforeach; ?>
                                     </select>
+                                <?php elseif ($filter->art === FilterArt::Zahl): ?>
+                                    <input id="<?= e($id) ?>" type="number" name="<?= e($filter->name) ?>" value="<?= e((string) $wert) ?>" min="<?= e((string) $filter->min) ?>" max="<?= e((string) $filter->max) ?>" inputmode="numeric">
                                 <?php elseif ($filter->art === FilterArt::Jahr): ?>
                                     <input id="<?= e($id) ?>" type="number" name="<?= e($filter->name) ?>" value="<?= e((string) $wert) ?>" min="1900" max="2200" inputmode="numeric">
                                 <?php else: ?>
@@ -139,6 +152,10 @@ $versteckt = static function () use ($ansicht): array {
                 <a class="knopf" <?= $bleibt($ergebnis->navigation->vor + ['seite' => null]) ?>>Vor</a>
             </nav>
         <?php endif; ?>
+
+        <?php foreach ($ergebnis->infos as $info): ?>
+            <p class="hinweis hinweis-info" role="status"><?= e($info) ?></p>
+        <?php endforeach; ?>
 
         <?php if ($anzahl === 0): ?>
             <div class="leer">

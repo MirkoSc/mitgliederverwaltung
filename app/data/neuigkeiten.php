@@ -24,6 +24,14 @@ return [
                 'titel' => 'Was ist neu',
                 'text' => 'Im Benutzermenü oben rechts steht jetzt „Was ist neu“. Dort sehen Sie, was in jeder Version dazugekommen ist. Nach einem Update zeigt die Mitgliederverwaltung die Neuerungen einmal von selbst an.',
             ],
+            [
+                'titel' => 'Listen als PDF',
+                'text' => 'Alle Listen lassen sich jetzt auch als PDF exportieren, fertig zum Ausdrucken oder Weiterschicken. Oben auf jeder Seite stehen der Vereinsname, die Liste, die gewählten Filter und das Datum.',
+            ],
+            [
+                'titel' => 'Eigene Auswahl',
+                'text' => 'Unter „Listen“ gibt es die neue Liste „Eigene Auswahl“. Dort klicken Sie sich eine Mitgliederliste zusammen, zum Beispiel alle aktiven Mitglieder der Gymnastik ab 67 Jahren, und wählen die Spalten aus. Mit der leeren Spalte „noch dabei?“ eignet sich die Liste als PDF für die Trainer zum Ankreuzen. Gespeichert wird nichts, und aus der Liste heraus wird nichts geändert.',
+            ],
         ],
     ],
     '0.8.0' => [
