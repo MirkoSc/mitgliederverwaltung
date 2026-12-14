@@ -121,6 +121,22 @@ final class HilfeBeispieldaten
         ]],
     ];
 
+    /**
+     * Football children for the guide "Liste für Trainer erstellen" (issue
+     * #149): [first name, last name, sex, years before the E year of the
+     * season (11 or 10 = the two years of the E-Jugend), birthday in days,
+     * active]. Their years of birth follow the season of today, so the
+     * template "E-Jugend" always finds them; the birthdays lie more than a
+     * month ahead, so the birthday pictures stay as they are.
+     */
+    private const array FUSSBALL_KINDER = [
+        ['Leon', 'Wagner', 'm', 11, 70, true],
+        ['Paul', 'Schmid', 'm', 10, 130, true],
+        ['Sophie', 'Krüger', 'w', 10, 190, true],
+        ['Elias', 'Ritter', 'm', 11, 250, true],
+        ['Noah', 'Albrecht', 'm', 10, 310, false],
+    ];
+
     private readonly MitgliedRepository $mitglieder;
 
     /**
@@ -180,6 +196,19 @@ final class HilfeBeispieldaten
         }
 
         return $tag->modify(sprintf('-%d years', $wird));
+    }
+
+    /**
+     * The E year of the football season of $heute: a season starts on
+     * 1 July, its E year is its second year (2026/27 -> 2027). The rule of
+     * the templates themselves lives in the application (issue #147); this
+     * copy only places the sample children.
+     */
+    public static function eJahr(\DateTimeImmutable $heute): int
+    {
+        $jahr = (int) $heute->format('Y');
+
+        return (int) $heute->format('n') >= 7 ? $jahr + 1 : $jahr;
     }
 
     /**
@@ -344,6 +373,38 @@ final class HilfeBeispieldaten
             zahlart: Zahlart::Selbst,
         ));
         $nachweis['mitglieder']++;
+        $nummer++;
+
+        // Football children of the E-Jugend, behind the former members so
+        // the numbers the other recordings use stay the same.
+        $eJahr = self::eJahr($heute);
+        foreach (self::FUSSBALL_KINDER as $i => [$vorname, $nachname, $geschlecht, $abstand, $tage, $aktiv]) {
+            $tag = $heute->modify(sprintf('+%d days', $tage));
+            if ($tag->format('m-d') === '02-29') {
+                $tag = $tag->modify('+1 day');
+            }
+            $geburt = $tag->setDate($eJahr - $abstand, (int) $tag->format('n'), (int) $tag->format('j'));
+            $this->speichern(new Mitglied(
+                mitgliedsnummer: $nummer,
+                nachname: $nachname,
+                vorname: $vorname,
+                geschlecht: Geschlecht::from($geschlecht),
+                geburtsdatum: $geburt,
+                strasse: $strassen[($i + 2) % count($strassen)] . ' ' . (20 + $i * 3),
+                plz: '12345',
+                ort: 'Musterstadt',
+                telefon: self::telefon($nummer),
+                eintrittsdatum: $heute->modify(sprintf('-%d years -2 months', 2 + $i % 3)),
+                aktiv: $aktiv,
+                abteilungIds: $this->ids($abteilungen, ['Fußball']),
+                beitragsartId: $beitragsarten[$aktiv ? 'Jugend/Schüler/Studenten/Azubis' : 'Passiv'] ?? null,
+                zahlart: Zahlart::Lastschrift,
+                iban: self::iban(self::TEST_BLZ . sprintf('%010d', 1_000_000 + $nummer)),
+                bic: 'MUSTDE99XXX',
+            ));
+            $nummer++;
+            $nachweis['mitglieder']++;
+        }
 
         return $nachweis;
     }

@@ -179,6 +179,7 @@ final class EchteAnleitungenTest extends TestCase
             'app-installieren',
             'beitraege-einziehen',
             'einzug-bestaetigen',
+            'trainerliste',
         ];
 
         yield 'Admin' => [Rolle::Admin, $alle];
@@ -186,13 +187,13 @@ final class EchteAnleitungenTest extends TestCase
         yield 'Verwaltung' => [Rolle::Verwaltung, array_values(array_diff($alle, ['mitglied-loeschen']))];
         // The direct debit needs the page "Beiträge" (beitraege.verwalten).
         yield 'Vorstand' => [Rolle::Vorstand, array_values(array_diff($alle, ['mitglied-loeschen', 'beitraege-einziehen', 'einzug-bestaetigen']))];
-        yield 'Nur lesen' => [Rolle::Lesend, ['anmelden', 'mitglied-suchen', 'barrierefrei-modus', 'geburtstagsliste', 'statistik', 'app-installieren']];
+        yield 'Nur lesen' => [Rolle::Lesend, ['anmelden', 'mitglied-suchen', 'barrierefrei-modus', 'geburtstagsliste', 'statistik', 'app-installieren', 'trainerliste']];
     }
 
     /**
      * 12 section 7: Admin sees all guides, Verwaltung all but the deleting
      * of a member, Vorstand also not the two about the direct debit, Nur
-     * lesen exactly the six it can carry out.
+     * lesen exactly the seven it can carry out.
      *
      * @param list<string> $erwartet
      */

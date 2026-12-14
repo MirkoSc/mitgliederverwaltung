@@ -29,6 +29,7 @@ use App\Support\Alter;
 use App\Support\Iban;
 use App\Tests\Support\DatabaseTestCase;
 use App\Tools\HilfeBeispieldaten;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once dirname(__DIR__, 2) . '/tools/hilfe-beispieldaten.php';
 
@@ -69,11 +70,11 @@ final class HilfeBeispieldatenTest extends DatabaseTestCase
         $ergebnis = $this->helfer()->anlegen($this->heute);
 
         $mitglieder = new MitgliedRepository($this->pdo());
-        self::assertSame(['mitglieder' => 32, 'familien' => 5, 'konten' => 6], $ergebnis);
-        self::assertSame(32, $mitglieder->anzahl());
-        self::assertCount(30, $mitglieder->alle(false, $this->heute), 'two former members besides the 30');
+        self::assertSame(['mitglieder' => 37, 'familien' => 5, 'konten' => 6], $ergebnis);
+        self::assertSame(37, $mitglieder->anzahl());
+        self::assertCount(35, $mitglieder->alle(false, $this->heute), 'two former members besides the 35');
         self::assertNotNull($mitglieder->findeNachNummer(HilfeBeispieldaten::ERSTE_NUMMER));
-        self::assertNotNull($mitglieder->findeNachNummer(HilfeBeispieldaten::ERSTE_NUMMER + 31));
+        self::assertNotNull($mitglieder->findeNachNummer(HilfeBeispieldaten::ERSTE_NUMMER + 36));
         self::assertNull($mitglieder->findeNachNummer(HilfeBeispieldaten::ERSTE_NUMMER - 1));
         self::assertSame(5, (int) $this->pdo()->query('SELECT COUNT(*) FROM familie')->fetchColumn());
 
@@ -132,6 +133,39 @@ final class HilfeBeispieldatenTest extends DatabaseTestCase
 
         self::assertGreaterThanOrEqual(8, $bald, 'the birthday list has entries in the month');
         self::assertContains(60, $rund, 'a round birthday is among them');
+    }
+
+    /**
+     * The guide "Liste für Trainer erstellen" (#149) shows the E-Jugend:
+     * football children of both years of the current season, active and
+     * passive, also after the change of season on 1 July.
+     */
+    #[DataProvider('saisonTage')]
+    public function testFootballChildrenFillTheEJugendOfTheSeason(string $heute, int $eJahr): void
+    {
+        $tag = new \DateTimeImmutable($heute . ' 00:00:00', new \DateTimeZone('Europe/Berlin'));
+        self::assertSame($eJahr, HilfeBeispieldaten::eJahr($tag));
+        $this->helfer()->anlegen($tag);
+
+        $fussball = (int) $this->pdo()->query("SELECT id FROM abteilung WHERE blsv_nummer = '09'")->fetchColumn();
+        $status = [];
+        foreach (new MitgliedRepository($this->pdo())->alle(false, $tag) as $mitglied) {
+            $jahr = (int) $mitglied->geburtsdatum?->format('Y');
+            if (in_array($fussball, $mitglied->abteilungIds, true) && in_array($jahr, [$eJahr - 11, $eJahr - 10], true)) {
+                $status[] = $mitglied->aktiv;
+            }
+        }
+
+        self::assertGreaterThanOrEqual(4, count(array_filter($status)), 'active E-Jugend children');
+        self::assertContains(false, $status, 'a passive one to switch on');
+    }
+
+    /** @return iterable<string, array{string, int}> */
+    public static function saisonTage(): iterable
+    {
+        yield 'season 2026/27' => ['2026-11-05', 2027];
+        yield 'last day of season 2026/27' => ['2027-06-30', 2027];
+        yield 'season 2027/28' => ['2027-07-01', 2028];
     }
 
     public function testBirthDateFitsTheNextBirthday(): void
