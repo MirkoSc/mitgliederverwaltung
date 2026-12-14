@@ -372,6 +372,22 @@ Abschnitte C, D, E, J erneut durchgegangen.
 | V-09 | Audit-Log `verein.exportiert`, `verein.importiert` ohne Inhalte; Fehlermeldungen nennen keine Feldwerte | ✓ | `VereinController`; `testExportAndImportIntoAnEmptyInstallationGiveTheSameData` |
 | V-10 | Ausgabe der Hinweise escaped (Flash) | ✓ | wie `VereinController::speichern()`; Feldwerte stehen nur in Hinweisen als feste Texte |
 
+## N – Was ist neu (#145)
+
+Neue Routen `GET /app/neuigkeiten` und `POST /app/neuigkeiten/gesehen`,
+dazu der Dialog im Layout; Abschnitte B, C, E, I und J erneut durchgegangen
+(2026-12-14).
+
+| ID | Prüfung | Ergebnis | Fundstelle |
+|---|---|---|---|
+| N-01 | Beide Routen deklariert (`angemeldet`, wie die Hilfe): alle vier Rollen, ohne Anmeldung zur Anmeldung | ✓ | `app/routes/neuigkeiten.php`, `tests/Http/routen-zugriff/neuigkeiten.txt`; `NeuigkeitenTest::testThePageIsOpenToEveryRoleAndNotWithoutLogin` |
+| N-02 | CSRF auf dem POST (Formular-Feld `_csrf`, das Skript schickt das Token im Header `X-CSRF-Token`); ohne Token 403, nichts geändert | ✓ | zentral (`CsrfSchutz`); `NeuigkeitenTest::testAPostWithoutTokenIsRefused`, `testTheScriptsPostWithTheTokenInTheHeaderCountsToo` |
+| N-03 | Der POST ändert nur die eigene Zeile (Konto der Sitzung), keine ID aus der Anfrage; Wert ist die laufende Version, nicht aus der Anfrage | ✓ | `NeuigkeitenController::gesehen()`; `testUnderstoodEndsTheDialogForThisAccountOnly` |
+| N-04 | Rücksprung `zurueck` nur als interner Pfad (`AnmeldungController::weiter()`: `/` ohne `//`, nur `[A-Za-z0-9-._~/]`, nicht `/anmelden`), sonst Startseite der Rolle – kein offener Redirect | ✓ | `testAForeignReturnPathIsIgnored` |
+| N-05 | Texte nur Klartext aus `app/data/neuigkeiten.php` (fester Pfad, im Release), escaped ausgegeben; keine Mitgliederdaten, keine Anfrage an GitHub | ✓ | `partials/neuigkeiten-liste.php`; `NeuigkeitenTest::testTheDataFileIsValid` |
+| N-06 | Kein Inline-JS, keine `on*`-Attribute; Skript `public/js/neuigkeiten.js` nur auf Seiten mit Dialog; nichts im Browser gespeichert | ✓ | `CspComplianceTest`, `layout.php` |
+| N-07 | Release-Notizen aus derselben Datei: Werkzeug ohne Composer im `publish`-Job, Ausgabe in `$RUNNER_TEMP` (nicht in `dist/`), Markdown-Sonderzeichen escaped, keine neue Action | ✓ | `tools/neuigkeiten.php`, `release.yml`; `ReleaseWorkflowTest`, `NeuigkeitenTest::testMarkdownForTheReleaseNotes` |
+
 ## Befunde des Durchlaufs 2026-10-29
 
 Kein Befund war „kritisch" oder „hoch". Behoben heißt: im PR zu #37 mit

@@ -23,6 +23,11 @@ Setze GitHub-Issue #$ARGUMENTS um. Halte dich strikt an diesen Ablauf:
 6. Prüfen: `docker compose -p issue-$ARGUMENTS run --rm app vendor/bin/phpunit`
    und – falls JS betroffen – `node --test tests/js`. Alles grün, ohne
    Deprecations. (Bis #1 fertig ist, gibt es noch keine Docker-Umgebung.)
+6a. Für Benutzer sichtbare Neuerung: einen Punkt in
+   `app/data/neuigkeiten.php` eintragen (06 §7, 05 §6 „Neuigkeiten") –
+   unter der Version, die das Issue bzw. sein Sammel-Issue nennt, sonst
+   unter der nächsten Minor-Version nach dem letzten Tag. Einfache Sprache
+   für die Vereinsleute, nur Klartext; reine Technik bekommt keinen Eintrag.
 7. Architektur/Datenmodell betroffen: Spec bzw. CLAUDE.md im selben
    Branch aktualisieren. Neue Folge-Issues nur vorschlagen (im PR), nicht
    selbst anlegen.

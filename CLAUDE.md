@@ -109,7 +109,8 @@ Teil eines Releases sind.
   Funktionen, Geburtstage, Ehrungen, `admin.verein`), nichts Technisches.
 
 **Oberfläche (06-oberflaeche.md):** so wenige Seiten wie möglich –
-Mitglieder, Familien, Listen, Karte, Statistik, Beiträge, Einstellungen, Benutzermenü. Läuft auf Handy
+Mitglieder, Familien, Listen, Karte, Statistik, Beiträge, Einstellungen, Benutzermenü
+(mit „Was ist neu" und Hilfe). Läuft auf Handy
 und PC. Barrierearmut als solide Grundlage, kein Vollstandard; dazu ein
 **Barrierefrei-Modus** je Benutzer (PC: große Schrift, hoher Kontrast,
 große Flächen, nur Tastatur möglich) als CSS-Klasse, kein zweites Layout.
@@ -202,4 +203,9 @@ Apache-2.0) und hält sich daran – Einfachheit geht dabei vor.
   Installation kommen – ohne Neuinstallation und ohne Handarbeit auf dem
   Server.
 - Vor dem PR: Tests grün, betroffene Seiten geprüft (bzw. Prüfliste im PR).
+- **Neuigkeiten:** Jede für Benutzer sichtbare Neuerung trägt einen Punkt
+  in `app/data/neuigkeiten.php` ein („Was ist neu", 06 §7) – unter der
+  Version, die das Issue bzw. sein Sammel-Issue nennt, sonst unter der
+  nächsten Minor-Version nach dem letzten Tag. Einfache Sprache für die
+  Vereinsleute; reine Technik bekommt keinen Eintrag.
 - Keine „Nebenbei-Refactorings" außerhalb des Issues – dafür neues Issue.

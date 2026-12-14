@@ -156,8 +156,9 @@ umgeschaltet statt verlinkt.
    `public/js/inhaltsverzeichnis.js` markiert den aktuellen Abschnitt mit
    `aria-current="true"`.
 8. **Benutzermenü** (Name oben rechts): eigenes Passwort, zweiter Faktor,
-   **Barrierefrei-Modus an/aus**, **Hilfe** (bebilderte Anleitungen, 12;
-   kein eigener Bereich der Hauptnavigation), Abmelden.
+   **Barrierefrei-Modus an/aus**, **Was ist neu** (§7, #145), **Hilfe**
+   (bebilderte Anleitungen, 12; kein eigener Bereich der Hauptnavigation),
+   Abmelden.
 
 Was die Rolle nicht darf, wird nicht angezeigt **und** serverseitig
 abgelehnt (02 §6).
@@ -359,6 +360,49 @@ Startbildschirm hinzufügen"), sonst ändert sich nichts:
   bekommen während eines Updates die 503-Seite; der Browser behält dann
   den bisherigen Worker. Shim und `index.php` bleiben unverändert.
 
+## 7. Was ist neu (#145)
+
+Benutzer sehen, was eine neue Version gebracht hat – auf einer Seite und
+einmal als Dialog nach dem Update. Mit Mirko abgestimmt (14.12.2026).
+
+- **Texte** in `app/data/neuigkeiten.php` (im Release, keine Anfrage an
+  GitHub): je Minor-Version ein Eintrag
+  `'0.9.0' => ['datum' => 'JJJJ-MM-TT', 'punkte' => [['titel' => …, 'text' => …], …]]`,
+  neueste zuerst, Patch-Versionen darin zusammengefasst. Nur Klartext,
+  ausgegeben escaped. Einfache Sprache für die Vereinsleute (was man jetzt
+  tun kann, nicht wie es gebaut ist; Schreibregeln 12 §4); reine Technik
+  bekommt keinen Eintrag. Gezeigt werden nur Versionen **≤ der laufenden**
+  (`VERSION`); eine Entwicklungsversion (`…-dev`) zeigt alles. Ein Eintrag
+  für ein kommendes Release bleibt so bis dahin unsichtbar
+  (`App\Service\Neuigkeiten\Neuigkeiten`). Wer einen Punkt einträgt:
+  05 §6 „Neuigkeiten".
+- **Seite** `GET /app/neuigkeiten` (alle angemeldeten Konten, wie die
+  Hilfe), im Benutzermenü direkt vor „Hilfe": je Version die Überschrift
+  „Version 0.9.0 · TT.MM.JJJJ" und die Punkte (Titel fett, Text). Die
+  Versionen hängen an einer senkrechten Linie mit Punkt, der neueste
+  gefüllt (`public/css/teile/neuigkeiten.css`).
+- **Dialog nach dem Update:** `user.neuigkeiten_gesehen` (03 §2) merkt die
+  zuletzt gesehene Version. Gibt es Versionen > gesehen und ≤ laufend,
+  zeigt die nächste **volle** Seite unter `/app` oder `/admin` (nie eine
+  htmx-Antwort) ein `<dialog>` „Was ist neu" mit diesen Versionen, neueste
+  oben (`App\View\View`, `partials/neuigkeiten-dialog.php`).
+  - Gerendert offen und nicht modal: **ohne JS** ein Kasten oben auf der
+    Seite. `public/js/neuigkeiten.js` macht ihn modal (`showModal`, Fokus
+    auf der Überschrift; `aria-labelledby`).
+  - „Verstanden" ist ein Formular-`POST /app/neuigkeiten/gesehen` (CSRF,
+    Feld `zurueck` = aktuelle Seite, nur interne Pfade wie beim `weiter`
+    der Anmeldung, sonst die Startseite der Rolle). Es setzt die gesehene
+    Version auf die laufende – damit auch auf allen anderen Geräten.
+  - **Jedes Schließen zählt:** „Schließen" (ohne JS ein zweiter
+    Absende-Knopf desselben Formulars) und Escape schließen den Dialog, das
+    Skript schickt denselben POST mit dem CSRF-Token im Hintergrund.
+  - Bestehende Konten bekamen beim Update `0.8.0` (Migration 304) und
+    sehen genau die Neuerungen von 0.9.0. **Neue Konten** (Einladung,
+    Installer, `tools/benutzer-anlegen.php`) bekommen die laufende Version
+    und sehen keinen Dialog; `NULL` (von einem älteren Release angelegt)
+    und eine Entwicklungsversion ebenso nicht.
+  - Für alle vier Rollen gleich, keine Mitgliederdaten, kein Audit.
+
 ## Pflicht-Tests
 
 `CspComplianceTest` (kein Inline-JS, kein `hx-on`), Routen-Zugriffsmatrix
@@ -375,5 +419,10 @@ Mitglied an Stelle der Familie, „Zurück zur Familie", Fokus –
 festem Namen und Logo-Icons, `sw.js` mit `no-cache`, ohne Cache) –
 `PwaTest`, `tests/js/pwa.test.js`; Kopfleiste – `tests/js/kopfleiste.test.js`;
 jedes gestaltete `<details>` trägt `aufklapper` – `DesignsystemTest`;
+Was ist neu (§7): Versionsvergleich, Sortierung, gültige Datei,
+Release-Notizen – `Service\Neuigkeiten\NeuigkeitenTest`; Dialog nur auf
+voller Seite, je Konto, neue Konten ohne, CSRF, Rücksprung nur intern,
+Seite für alle Rollen – `Feature\NeuigkeitenTest`; Escape schickt den POST –
+`tests/js/neuigkeiten.test.js`;
 manuelle Prüfliste
 je UI-PR: 360 px Handy, PC, PC im Barrierefrei-Modus (nur Tastatur).
