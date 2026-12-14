@@ -9,8 +9,11 @@ use App\Http\HttpMethod;
 use App\Http\Request;
 use App\Http\Session;
 use App\Http\StreamResponse;
+use App\Service\Verein\VereinRepository;
+use App\Service\Verein\Vereinsdaten;
 use App\Tests\Fixtures\Listen\BeispielListe;
 use App\Tests\Support\AppTestCase;
+use App\Tests\Support\PdfLeser;
 
 /**
  * The page "Listen" and its export, end to end with an example list that
@@ -124,6 +127,8 @@ final class ListenSeiteTest extends AppTestCase
         self::assertStringContainsString('<form class="formular listen-export-formular" method="post" action="/app/listen/' . $this->schluessel . '/export">', $seite);
         self::assertStringContainsString('<option value="xlsx">Excel-Datei (xlsx)</option>', $seite);
         self::assertStringContainsString('<option value="csv">CSV-Datei (csv)</option>', $seite);
+        self::assertStringContainsString('<option value="pdf">PDF-Datei (pdf)</option>', $seite);
+        self::assertLessThan(strpos($seite, 'value="csv"'), strpos($seite, 'value="xlsx"'), 'xlsx stays the first, the default');
     }
 
     public function testDatesAndAmountsAreShownTheGermanWay(): void
@@ -245,6 +250,7 @@ final class ListenSeiteTest extends AppTestCase
 
         $this->als(Rolle::Admin);
         self::assertSame(403, $this->post('/app/listen/' . $this->schluessel . '/export', ['format' => 'csv'], mitToken: false)->status);
+        self::assertSame(403, $this->post('/app/listen/' . $this->schluessel . '/export', ['format' => 'pdf'], mitToken: false)->status);
         self::assertSame(0, $this->dienste->audit()->anzahl());
     }
 
@@ -291,6 +297,43 @@ final class ListenSeiteTest extends AppTestCase
         self::assertSame('attachment; filename="beispiel-2027-alle.xlsx"', $antwort->headers['Content-Disposition']);
     }
 
+    /**
+     * PDF (issue #144): the same columns and rows as xlsx and csv, the club
+     * name, title, filters and date on every page, the same file name, and
+     * the audit entry with format "pdf".
+     */
+    public function testPdfExportHoldsTheRowsOfTheFilterUnderTheHeadAndIsAudited(): void
+    {
+        $this->als(Rolle::Admin);
+        VereinRepository::aus($this->dienste)->speichern(Vereinsdaten::ausEingabe(static fn(string $feld): string => $feld === 'vereinsname' ? 'TSV Beispielstadt 1900 e. V.' : ''));
+
+        $antwort = $this->exportieren(['format' => 'pdf', 'gruppe' => 'a', 'jahr' => '2030', 'sortierung' => 'name', 'richtung' => 'ab']);
+        $pdf = new PdfLeser(self::inhalt($antwort));
+
+        self::assertSame('application/pdf', $antwort->headers['Content-Type']);
+        self::assertSame('attachment; filename="beispiel-2030-a.pdf"', $antwort->headers['Content-Disposition']);
+        self::assertSame('no-store', $antwort->headers['Cache-Control']);
+        $texte = $pdf->textliste(0);
+        self::assertSame(['TSV Beispielstadt 1900 e. V.', 'Beispielliste', 'Jahr 2030 · Gruppe A · Stand: ' . date('d.m.Y'), 'Name', 'Geburtstag', 'Alter', 'Gruppe', 'Beitrag'], array_slice($texte, 0, 8));
+        self::assertSame(['Person 120', '29.02.2000', '30', 'A', "180,05\u{00A0}€"], array_slice($texte, 8, 5), 'the sort order of the view, shown as on the page');
+        self::assertSame(60, substr_count($pdf->text(), 'Person '), 'all 60 rows of group A');
+        self::assertStringContainsString('Person 014; Z', $pdf->text());
+
+        [$eintrag] = $this->dienste->audit()->neueste(1);
+        self::assertSame('export.erzeugt', $eintrag->action);
+        self::assertSame(['format' => 'pdf', 'zeilen' => 60], json_decode($eintrag->details, true));
+    }
+
+    public function testTheBoardsPdfHasNoFeeColumn(): void
+    {
+        $this->als(Rolle::Vorstand);
+
+        $pdf = new PdfLeser(self::inhalt($this->exportieren(['format' => 'pdf'])));
+
+        self::assertSame(['Name', 'Geburtstag', 'Alter', 'Gruppe'], array_slice($pdf->textliste(0), 2, 4), 'no club name set: title, date line, then the header row');
+        self::assertStringNotContainsString('Beitrag', $pdf->text());
+    }
+
     public function testTheExportFollowsTheSortOrderOfTheView(): void
     {
         $this->als(Rolle::Admin);
@@ -315,7 +358,7 @@ final class ListenSeiteTest extends AppTestCase
     {
         $this->als(Rolle::Admin);
 
-        self::assertStringEndsWith('.xlsx"', $this->exportieren(['format' => 'pdf'])->headers['Content-Disposition']);
+        self::assertStringEndsWith('.xlsx"', $this->exportieren(['format' => 'odt'])->headers['Content-Disposition']);
     }
 
     public function testEveryExportWritesAnAuditEntryWithoutMemberData(): void

@@ -18,6 +18,7 @@ use App\Listen\ListenAnsicht;
 use App\Listen\Listen;
 use App\Service\Export\ExportFormat;
 use App\Service\Export\ListenExport;
+use App\Service\Verein\VereinRepository;
 use App\View\Area;
 use App\View\Navigation;
 
@@ -131,7 +132,9 @@ final readonly class ListenController
         $format = ExportFormat::tryFrom(is_string($request->post['format'] ?? null) ? $request->post['format'] : '') ?? ExportFormat::Xlsx;
         $ansicht = ListenAnsicht::aus($liste, $request->post, $konto);
 
-        return new ListenExport($this->dienste->audit())->antwort($ansicht, $format, $konto, $request->ip);
+        $vereinsname = $format === ExportFormat::Pdf ? VereinRepository::aus($this->dienste)->get()->wert('vereinsname') : '';
+
+        return new ListenExport($this->dienste->audit(), $vereinsname)->antwort($ansicht, $format, $konto, $request->ip);
     }
 
     private function nichtGefunden(): Response

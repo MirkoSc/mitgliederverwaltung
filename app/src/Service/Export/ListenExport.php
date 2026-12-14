@@ -18,7 +18,10 @@ use App\Service\Audit\AuditLog;
  */
 final readonly class ListenExport
 {
-    public function __construct(private AuditLog $audit)
+    /**
+     * @param string $vereinsname for the head of every PDF page (11 section 1); empty = no line
+     */
+    public function __construct(private AuditLog $audit, private string $vereinsname = '')
     {
     }
 
@@ -47,6 +50,13 @@ final readonly class ListenExport
         $stuecke = match ($format) {
             ExportFormat::Csv => CsvWriter::stuecke($spalten, $zeilen),
             ExportFormat::Xlsx => self::inStuecken(XlsxWriter::erzeugen($spalten, $zeilen, $ansicht->liste->titel())),
+            ExportFormat::Pdf => self::inStuecken(PdfWriter::erzeugen(
+                $spalten,
+                $zeilen,
+                $ansicht->liste->titel(),
+                $this->vereinsname,
+                $ansicht->ergebnis->filterbeschreibung,
+            )),
         };
 
         return new StreamResponse($stuecke, $kopfzeilen);
