@@ -19,7 +19,7 @@ return [
         ],
         [
             'text' => 'Wählen Sie im Feld **Vorlage** den Eintrag **E-Jugend**. Wählen Sie dann **Anzeigen**.',
-            'bild' => 'Die Liste Eigene Auswahl mit den Kindern der E-Jugend. Markiert ist das Feld Vorlage.',
+            'bild' => 'Die Liste Eigene Auswahl mit der Vorlage E-Jugend. Markiert ist das Feld Vorlage. Darunter steht, welche Jahrgänge gelten.',
             'tipp' => 'Über der Liste steht, welche Jahrgänge zur E-Jugend gehören.',
         ],
         [
