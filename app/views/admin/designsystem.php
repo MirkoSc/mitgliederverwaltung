@@ -528,6 +528,23 @@ $detail = $gewaehlt !== null ? $mitglieder[$gewaehlt] : null;
         </li>
     </ul>
 
+    <h3>Viele Reiter</h3>
+    <p>Reichen die Reiter über die Breite, scrollt die Leiste im normalen Modus seitlich. Im Barrierefrei-Modus
+        bricht sie in mehrere Zeilen um; jeder Reiter ist ein eigener Kasten, der gewählte ist hinterlegt und
+        unten dick markiert.</p>
+    <nav class="reiter" aria-label="Beispiel mit vielen Reitern">
+        <ul>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>" aria-current="page">Geburtstage</a></li>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>">Ehrungen</a></li>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>">Funktionen</a></li>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>">Selbst kassieren</a></li>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>">Auffälligkeiten</a></li>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>">BLSV-Meldung</a></li>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>">Alle Mitglieder</a></li>
+            <li><a href="<?= e($link([], 'muster-weiteres')) ?>">Eigene Auswahl</a></li>
+        </ul>
+    </nav>
+
     <h3>Inhaltsverzeichnis</h3>
     <p>Auf langen Seiten mit Abschnitten (Einstellungen): <code>mit-verzeichnis</code> um
         <code>verzeichnis</code> (<code>nav</code> mit Anker-Links, <code>data-inhaltsverzeichnis</code>) und

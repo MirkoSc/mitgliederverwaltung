@@ -213,7 +213,8 @@ der Kopf nicht.
   Tabelle am PC, Karten am Handy über `data-label` je Zelle;
   `nebenspalte` entfällt neben dem Detail und im Barrierefrei-Modus),
   Blättern (`blaettern`), Leerzustand (`leer`), Reiter (`reiter`, Links mit
-  `aria-current="page"`), Liste neben Detail (`geteilt`, vom Server mit
+  `aria-current="page"`; eine Zeile, seitlich scrollbar – im Barrierefrei-Modus
+  bricht die Leiste um statt zu scrollen, #153), Liste neben Detail (`geteilt`, vom Server mit
   `geteilt-mit-detail` markiert, ohne Skript), Angaben (`angaben`),
   Ladeanzeige (`htmx-indicator`, `laedt`), Aufklappen (`aufklapper`).
 - **Aufklappen:** Was erst auf Wunsch erscheint, ist ein
@@ -243,7 +244,7 @@ nichts Wesentliches.
 | Schrift | deutlich größer (Grundschrift ~150 %), größere Zeilenabstände |
 | Kontrast | sehr hoher Kontrast, kein grauer Text, deutliche Rahmen um Felder und Knöpfe; heller Hintergrund unabhängig vom Dunkelmodus |
 | Bedienflächen | große Knöpfe und Klickflächen, Knöpfe immer mit Text, keine reinen Symbole |
-| Aufbau | Mitglied öffnet sich über die ganze Breite statt neben der Liste („Zurück zur Liste“), seine Überschrift bekommt den Fokus (§5); Formulare einspaltig (das Formular des Mitglieds behält seine Gruppen und Reihen, die Felder wachsen mit der Schrift); Listen mit weniger Spalten und größeren Zeilen |
+| Aufbau | Mitglied öffnet sich über die ganze Breite statt neben der Liste („Zurück zur Liste“), seine Überschrift bekommt den Fokus (§5); Formulare einspaltig (das Formular des Mitglieds behält seine Gruppen und Reihen, die Felder wachsen mit der Schrift); Listen mit weniger Spalten und größeren Zeilen; Reiterleisten brechen um statt seitlich zu scrollen, jeder Reiter ein eigener Kasten (#153) |
 | Bewegung | keine Animationen, nichts erscheint nur beim Darüberfahren mit der Maus |
 | Tastatur | vollständig mit Tastatur bedienbar, sehr deutlicher Fokusrahmen |
 | Zeit | Leerlaufzeit der Sitzung 60 statt 30 Minuten, Warnung mit „Weiterarbeiten" vor dem Abmelden |
