@@ -29,6 +29,8 @@ final readonly class Benutzer
         public int $sessionEpoch,
         public \DateTimeImmutable $createdAt,
         public ?\DateTimeImmutable $lastLoginAt,
+        /** The version whose news ("Was ist neu", issue #145) the account has seen last. */
+        public ?string $neuigkeitenGesehen = null,
     ) {
     }
 
@@ -40,7 +42,7 @@ final readonly class Benutzer
 
     public function konto(): Konto
     {
-        return new Konto($this->id, $this->name, $this->rolle, $this->barrierefrei, $this->sessionEpoch, $this->mfaMethod !== null);
+        return new Konto($this->id, $this->name, $this->rolle, $this->barrierefrei, $this->sessionEpoch, $this->mfaMethod !== null, $this->neuigkeitenGesehen);
     }
 
     /**

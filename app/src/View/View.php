@@ -6,6 +6,7 @@ namespace App\View;
 
 use App\Domain\Konto;
 use App\Http\HttpMethod;
+use App\Service\Neuigkeiten\VersionNeuigkeiten;
 
 /**
  * Minimal template renderer: plain PHP templates inside the one layout.
@@ -58,6 +59,12 @@ final class View
     /** @var (\Closure(): string)|null short name of the club (11 section 3) */
     private ?\Closure $nameQuelle = null;
 
+    /** @var (\Closure(Konto): list<VersionNeuigkeiten>)|null news an account has not seen (issue #145) */
+    private ?\Closure $neuigkeitenQuelle = null;
+
+    /** Whether this request is htmx swapping part of a page - set by the Kernel. */
+    private bool $teilanfrage = false;
+
     /**
      * @param list<string> $stylesheets URLs below the docroot, in order:
      *        the design system first, then the parts in public/css/teile/
@@ -74,6 +81,16 @@ final class View
     public function setCurrentPath(string $path): void
     {
         $this->currentPath = $path;
+    }
+
+    /**
+     * An htmx request (App\Http\Request::istHtmx()). Its answer may still be
+     * rendered with the layout, but it is never "the next full page" that
+     * shows the news dialog (issue #145).
+     */
+    public function setTeilanfrage(bool $teilanfrage): void
+    {
+        $this->teilanfrage = $teilanfrage;
     }
 
     public function setLogo(string $url): void
@@ -191,6 +208,33 @@ final class View
         $this->nameQuelle = $nameQuelle;
     }
 
+    /**
+     * Where full pages behind the login learn which news the account has
+     * not seen yet ("Was ist neu", issue #145). Asked when such a page is
+     * rendered, never for an htmx request.
+     *
+     * @param \Closure(Konto): list<VersionNeuigkeiten> $neuigkeitenQuelle
+     */
+    public function setNeuigkeitenQuelle(\Closure $neuigkeitenQuelle): void
+    {
+        $this->neuigkeitenQuelle = $neuigkeitenQuelle;
+    }
+
+    /**
+     * @return list<VersionNeuigkeiten>
+     */
+    private function neuigkeiten(Area $bereich): array
+    {
+        if (!$bereich->mitNavigation() || $this->konto === null || $this->teilanfrage || $this->neuigkeitenQuelle === null) {
+            return [];
+        }
+        try {
+            return ($this->neuigkeitenQuelle)($this->konto);
+        } catch (\Throwable) {
+            return []; // never let the news break a page
+        }
+    }
+
     private function anzeigename(): string
     {
         if ($this->nameQuelle !== null) {
@@ -234,6 +278,7 @@ final class View
                 // Only asked for pages with a navigation - the public pages
                 // have no account that could release it.
                 'wartung' => $bereich->mitNavigation() && $this->wartungQuelle !== null ? ($this->wartungQuelle)() : null,
+                'neuigkeiten' => $this->neuigkeiten($bereich),
                 'content' => $content,
                 'bereich' => $bereich,
                 'pfad' => $this->currentPath,

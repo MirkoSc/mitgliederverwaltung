@@ -1,0 +1,4 @@
+# app/routes/neuigkeiten.php - "Was ist neu" (issue #145): every logged-in
+# account, like the help; the POST marks the news as seen for the own account.
+GET /app/neuigkeiten -> angemeldet
+POST /app/neuigkeiten/gesehen -> angemeldet

@@ -32,11 +32,13 @@ final readonly class BenutzerRepository
         Rolle $rolle,
         \DateTimeImmutable $now,
         bool $barrierefrei = false,
+        /** The running version for a new account: it starts without the news dialog (issue #145). */
+        ?string $neuigkeitenGesehen = null,
     ): int {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO `user` (email, name, password_hash, status, rolle, created_at, modus_barrierefrei) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO `user` (email, name, password_hash, status, rolle, created_at, modus_barrierefrei, neuigkeiten_gesehen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         );
-        $stmt->execute([$email, $name, $passwordHash, $status->value, $rolle->value, $now->format(self::FORMAT), $barrierefrei ? 1 : 0]);
+        $stmt->execute([$email, $name, $passwordHash, $status->value, $rolle->value, $now->format(self::FORMAT), $barrierefrei ? 1 : 0, $neuigkeitenGesehen]);
 
         return (int) $this->pdo->lastInsertId();
     }
@@ -136,6 +138,13 @@ final readonly class BenutzerRepository
         $stmt->execute([$an ? 1 : 0, $id]);
     }
 
+    /** "Was ist neu" seen up to this version (issue #145). */
+    public function updateNeuigkeitenGesehen(int $id, string $version): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE `user` SET neuigkeiten_gesehen = ? WHERE id = ?');
+        $stmt->execute([$version, $id]);
+    }
+
     public function updateRolle(int $id, Rolle $rolle): void
     {
         $stmt = $this->pdo->prepare('UPDATE `user` SET rolle = ? WHERE id = ?');
@@ -200,6 +209,9 @@ final readonly class BenutzerRepository
             sessionEpoch: (int) $row['session_epoch'],
             createdAt: new \DateTimeImmutable((string) $row['created_at']),
             lastLoginAt: $row['last_login_at'] === null ? null : new \DateTimeImmutable((string) $row['last_login_at']),
+            // isset(): a row read before migration 304 ran (during the
+            // update itself) has no such column yet.
+            neuigkeitenGesehen: isset($row['neuigkeiten_gesehen']) ? (string) $row['neuigkeiten_gesehen'] : null,
         );
     }
 }

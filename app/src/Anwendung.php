@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 use App\Config\Paths;
+use App\Domain\Konto;
 use App\Http\CsrfSchutz;
 use App\Http\HttpMethod;
 use App\Http\Kernel;
@@ -20,6 +21,7 @@ use App\Service\Mail\MailTransport;
 use App\Service\Verein\LogoService;
 use App\Service\Verein\VereinRepository;
 use App\Service\MaintenanceMode;
+use App\Service\Neuigkeiten\Neuigkeiten;
 use App\Support\FileLogger;
 use App\View\View;
 
@@ -62,6 +64,7 @@ final class Anwendung
         // Resolved when a page is rendered, not now: no file access per request
         // for routes that render nothing.
         $view->setWartungQuelle(static fn() => MaintenanceMode::aus($dienste)->state());
+        $view->setNeuigkeitenQuelle(static fn(Konto $konto): array => Neuigkeiten::aus($dienste)->ungesehen($konto->neuigkeitenGesehen));
 
         return new Kernel(
             router: $router,

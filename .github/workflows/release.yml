@@ -169,7 +169,10 @@ jobs:
       # in the GitHub UI. The gh CLI of the runner instead of a third-party
       # action: that would run next to contents: write and the signing key.
       # A pushed tag may already have a release (draft); then the files are
-      # added to it, as before.
+      # added to it, as before. The notes are the points of
+      # app/data/neuigkeiten.php for this version (tools/neuigkeiten.php);
+      # without an entry they stay empty and the release goes ahead. The
+      # file lies outside dist/, which is uploaded as a whole.
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -178,6 +181,7 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
           else
+            php tools/neuigkeiten.php "$TAG" > "$RUNNER_TEMP/release-notes.md" || : > "$RUNNER_TEMP/release-notes.md"
             gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
-              --prerelease --title "$TAG" --notes "" --target "$GITHUB_SHA"
+              --prerelease --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" --target "$GITHUB_SHA"
           fi

@@ -31,12 +31,14 @@ final readonly class BenutzerVerwaltung
         private \PDO $pdo,
         private PasswordPolicy $policy,
         private PasswordHasher $passwoerter = new PasswordHasher(),
+        /** The running version: a new account has seen its news (issue #145). */
+        private ?string $version = null,
     ) {
     }
 
     public static function aus(Dienste $dienste): self
     {
-        return $dienste->dienst(self::class, static fn(Dienste $d): self => new self($d->pdo(), PasswordPolicy::aus($d)));
+        return $dienste->dienst(self::class, static fn(Dienste $d): self => new self($d->pdo(), PasswordPolicy::aus($d), version: $d->version->value));
     }
 
     /**
@@ -154,6 +156,7 @@ final readonly class BenutzerVerwaltung
             BenutzerStatus::Aktiv,
             Rolle::Admin,
             $now ?? new \DateTimeImmutable(),
+            neuigkeitenGesehen: $this->version,
         );
     }
 

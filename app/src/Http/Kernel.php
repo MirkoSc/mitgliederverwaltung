@@ -35,6 +35,7 @@ final class Kernel
         // aria-current="page"; every response passes through here, so no
         // controller has to remember to pass its own path.
         $this->view->setCurrentPath($request->path);
+        $this->view->setTeilanfrage($request->istHtmx());
 
         try {
             return $this->staticFiles->tryServe($request) ?? $this->dispatch($request);

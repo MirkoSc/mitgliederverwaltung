@@ -21,6 +21,9 @@
  *      so its rules win where both style the same element
  * @var bool|null $barrierefreiVorschau set by the pattern page only: shows
  *      the page in the Barrierefrei-Modus without changing the setting
+ * @var list<\App\Service\Neuigkeiten\VersionNeuigkeiten> $neuigkeiten news the
+ *      account has not seen yet (issue #145), set by App\View\View - empty
+ *      for htmx requests and public pages
  */
 $seitentitel = ($title ?? '') !== '' ? $title . ' – ' . $appName : $appName;
 // The public pages may have no session, so they have no token - and then
@@ -78,6 +81,9 @@ $htmlKlasse = $barrierefrei ? ' class="modus-barrierefrei"' : '';
     <?php if ($bereich !== \App\View\Area::Oeffentlich && ($konto ?? null) !== null): ?>
     <script src="/js/leerlauf.js?v=<?= e($version) ?>" defer></script>
     <?php endif; ?>
+    <?php if ($neuigkeiten !== []): ?>
+    <script src="/js/neuigkeiten.js?v=<?= e($version) ?>" defer></script>
+    <?php endif; ?>
     <?php foreach (($scripts ?? []) as $skript): ?>
     <script src="<?= e($skript) ?>?v=<?= e($version) ?>" defer></script>
     <?php endforeach; ?>
@@ -100,6 +106,9 @@ $htmlKlasse = $barrierefrei ? ' class="modus-barrierefrei"' : '';
 <?php require $partialsDir . '/kopf.php'; ?>
 
 <main id="inhalt" class="inhalt">
+    <?php if ($neuigkeiten !== []) {
+        require $partialsDir . '/neuigkeiten-dialog.php';
+    } ?>
     <?php require $partialsDir . '/wartung.php'; ?>
     <?php require $partialsDir . '/flash.php'; ?>
     <?= $content ?>
