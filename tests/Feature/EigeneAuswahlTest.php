@@ -217,7 +217,7 @@ final class EigeneAuswahlTest extends AppTestCase
             'spalten' => ['iban', 'beitragsart', 'kontoinhaber'],
         ]);
 
-        self::assertSame(['abteilung' => 'alle', 'status' => 'aktiv', 'geschlecht' => 'alle', 'alter_von' => '', 'alter_bis' => '', 'jahrgang_von' => '', 'jahrgang_bis' => '', 'spalten' => 'geburtsdatum,status,dabei'], $ansicht->filter);
+        self::assertSame(['vorlage' => 'keine', 'abteilung' => 'alle', 'status' => 'aktiv', 'geschlecht' => 'alle', 'alter_von' => '', 'alter_bis' => '', 'jahrgang_von' => '', 'jahrgang_bis' => '', 'spalten' => 'geburtsdatum,status,dabei'], $ansicht->filter);
         self::assertCount(7, $ansicht->zeilen);
 
         $gemischt = $this->ansicht(['spalten' => ['iban', 'ort', 'beitrag_betrag']]);

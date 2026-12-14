@@ -32,6 +32,13 @@ use App\Support\Datum;
  * The filter values are choices, not personal data, and stand in the
  * address like those of the other lists - so a link can preset them
  * (e.g. `?abteilung=3&jahrgang_von=2012&jahrgang_bis=2013`).
+ *
+ * A football template (issue #147, FussballVorlage) is a filter of its own:
+ * it chooses the department Fußball - unless another department is chosen -
+ * and the years of birth of the team in the current season; a year typed
+ * into "Jahrgang von/bis" replaces that bound. Everything else stays as
+ * chosen. The page says which years apply, the PDF names the template and
+ * the season.
  */
 final readonly class EigeneAuswahlListe implements Liste
 {
@@ -71,6 +78,13 @@ final readonly class EigeneAuswahlListe implements Liste
 
     private const string ALLE = 'alle';
 
+    private const string KEINE = 'keine';
+
+    /** The football department of the initial set (07 section 2). */
+    private const string FUSSBALL_BLSV = '09';
+
+    private const string FUSSBALL_NAME = 'fußball';
+
     /** The database is only asked when the list is shown. */
     public function __construct(private Dienste $dienste, private ?\DateTimeImmutable $heute = null)
     {
@@ -103,7 +117,7 @@ final readonly class EigeneAuswahlListe implements Liste
 
     public function beschreibung(): string
     {
-        return 'Mitglieder nach Abteilung, Status, Alter, Jahrgang und Geschlecht auswählen, die Spalten festlegen und exportieren – etwa als Liste für Trainer zum Ankreuzen.';
+        return 'Mitglieder nach Abteilung, Status, Alter, Jahrgang und Geschlecht auswählen, die Spalten festlegen und exportieren – etwa als Liste für Trainer zum Ankreuzen. Für den Fußball gibt es Vorlagen für die Jugenden und die Herren.';
     }
 
     public function filter(): array
@@ -118,7 +132,13 @@ final readonly class EigeneAuswahlListe implements Liste
         }
         $geschlechter[ErweiterteSuche::OHNE_ANGABE] = 'ohne Angabe';
 
+        $vorlagen = [self::KEINE => 'keine'];
+        foreach (FussballVorlage::cases() as $vorlage) {
+            $vorlagen[$vorlage->value] = $vorlage->bezeichnung();
+        }
+
         return [
+            ListenFilter::auswahl('vorlage', 'Vorlage', $vorlagen),
             ListenFilter::auswahl('abteilung', 'Abteilung', $abteilungen),
             ListenFilter::auswahl('status', 'Status', [
                 MitgliederStatus::Aktiv->value => MitgliederStatus::Aktiv->bezeichnung(),
@@ -138,12 +158,28 @@ final readonly class EigeneAuswahlListe implements Liste
     {
         $heute = $this->heute ?? Datum::heute();
         $abteilungId = $filter['abteilung'] === self::ALLE ? null : (int) $filter['abteilung'];
+        $vorlage = FussballVorlage::tryFrom((string) $filter['vorlage']);
         $geschlecht = $filter['geschlecht'] === self::ALLE ? '' : (string) $filter['geschlecht'];
         $zahl = static fn(string $name): ?int => is_int($filter[$name]) ? $filter[$name] : null;
         $alterVon = $zahl('alter_von');
         $alterBis = $zahl('alter_bis');
         $jahrVon = $zahl('jahrgang_von');
         $jahrBis = $zahl('jahrgang_bis');
+
+        $hinweise = [];
+        $vorlageInfo = null;
+        if ($vorlage !== null) {
+            [$vorlageVon, $vorlageBis] = $vorlage->jahrgaenge($heute);
+            $jahrVon ??= $vorlageVon;
+            $jahrBis ??= $vorlageBis;
+            if ($abteilungId === null) {
+                $abteilungId = $this->fussball();
+                if ($abteilungId === null) {
+                    $hinweise[] = 'Es gibt keine Abteilung Fußball (BLSV-Nummer 09 oder Name „Fußball“). Die Vorlage wählt deshalb nur nach Jahrgang aus.';
+                }
+            }
+            $vorlageInfo = self::vorlageTitel($vorlage, $heute) . ': ' . self::jahrgangText($jahrVon, $jahrBis) . '.';
+        }
 
         $auswahl = new MitgliederFilter(
             abteilungId: $abteilungId,
@@ -194,7 +230,7 @@ final readonly class EigeneAuswahlListe implements Liste
 
         $anzahl = count($zeilen);
         // With no hits the general "empty" message of the list view is enough.
-        $infos = [];
+        $infos = $vorlageInfo === null ? [] : [$vorlageInfo];
         if ($anzahl > 0) {
             $info = $anzahl === 1 ? '1 Mitglied passt zu dieser Auswahl.' : $anzahl . ' Mitglieder passen zu dieser Auswahl.';
             if ($alterVon !== null || $alterBis !== null || $jahrVon !== null || $jahrBis !== null) {
@@ -206,14 +242,64 @@ final readonly class EigeneAuswahlListe implements Liste
         return new ListenErgebnis(
             $spalten,
             $zeilen,
-            filterbeschreibung: $this->beschreibungDerFilter($filter, $alterVon, $alterBis, $jahrVon, $jahrBis),
+            hinweise: $hinweise,
+            filterbeschreibung: $this->beschreibungDerFilter($filter, $vorlage, $heute, $abteilungId, $alterVon, $alterBis, $jahrVon, $jahrBis),
             infos: $infos,
         );
     }
 
+    /** "e-jugend-2026-27" with a template - never personal data. */
     public function dateiname(array $filter): string
     {
-        return self::SCHLUESSEL . '-' . ($this->heute ?? Datum::heute())->format('Y-m-d');
+        $heute = $this->heute ?? Datum::heute();
+        $vorlage = FussballVorlage::tryFrom((string) ($filter['vorlage'] ?? ''));
+        if ($vorlage !== null) {
+            return $vorlage->value . '-' . str_replace('/', '-', FussballVorlage::saison($heute));
+        }
+
+        return self::SCHLUESSEL . '-' . $heute->format('Y-m-d');
+    }
+
+    /** "E-Jugend, Saison 2026/27" */
+    private static function vorlageTitel(FussballVorlage $vorlage, \DateTimeImmutable $heute): string
+    {
+        return $vorlage->bezeichnung() . ', Saison ' . FussballVorlage::saison($heute);
+    }
+
+    /** "Jahrgänge 2016 und 2017", "Jahrgang 2020 und jünger", "Jahrgang 2007 und älter" ... */
+    private static function jahrgangText(?int $von, ?int $bis): string
+    {
+        return match (true) {
+            $von !== null && $bis !== null => match (true) {
+                $von === $bis => "Jahrgang $von",
+                $von + 1 === $bis => "Jahrgänge $von und $bis",
+                default => "Jahrgänge $von bis $bis",
+            },
+            $von !== null => "Jahrgang $von und jünger",
+            $bis !== null => "Jahrgang $bis und älter",
+            default => 'alle Jahrgänge',
+        };
+    }
+
+    /**
+     * The football department: the one with BLSV number 09, else the one
+     * named "Fußball" (any case); null when there is none.
+     */
+    private function fussball(): ?int
+    {
+        $abteilungen = new AbteilungRepository($this->dienste->pdo())->alle();
+        foreach ($abteilungen as $abteilung) {
+            if ($abteilung->blsvNummer === self::FUSSBALL_BLSV) {
+                return $abteilung->id;
+            }
+        }
+        foreach ($abteilungen as $abteilung) {
+            if (mb_strtolower(trim($abteilung->name)) === self::FUSSBALL_NAME) {
+                return $abteilung->id;
+            }
+        }
+
+        return null;
     }
 
     private static function spalte(string $schluessel): Spalte
@@ -229,19 +315,31 @@ final readonly class EigeneAuswahlListe implements Liste
 
     /**
      * The filters in words for the head of the PDF, e.g. "Gymnastik · nur
-     * aktive · Alter ab 67".
+     * aktive · Alter ab 67" or "E-Jugend, Saison 2026/27 · Fußball · nur
+     * aktive · Jahrgang 2016 bis 2017".
      *
      * @param array<string, string|int|bool> $filter
      */
-    private function beschreibungDerFilter(array $filter, ?int $alterVon, ?int $alterBis, ?int $jahrVon, ?int $jahrBis): string
-    {
+    private function beschreibungDerFilter(
+        array $filter,
+        ?FussballVorlage $vorlage,
+        \DateTimeImmutable $heute,
+        ?int $abteilungId,
+        ?int $alterVon,
+        ?int $alterBis,
+        ?int $jahrVon,
+        ?int $jahrBis,
+    ): string {
         $teile = [];
         $optionen = [];
         foreach ($this->filter() as $f) {
             $optionen[$f->name] = $f->optionen;
         }
-        if ($filter['abteilung'] !== self::ALLE) {
-            $teile[] = $optionen['abteilung'][(string) $filter['abteilung']] ?? '';
+        if ($vorlage !== null) {
+            $teile[] = self::vorlageTitel($vorlage, $heute);
+        }
+        if ($abteilungId !== null) {
+            $teile[] = $optionen['abteilung'][(string) $abteilungId] ?? '';
         }
         $teile[] = mb_strtolower(MitgliederStatus::tryFrom((string) $filter['status'])?->bezeichnung() ?? '');
         if ($filter['geschlecht'] === ErweiterteSuche::OHNE_ANGABE) {

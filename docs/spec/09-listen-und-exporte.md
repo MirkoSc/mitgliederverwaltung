@@ -100,7 +100,7 @@ Export (csv, xlsx und PDF) zeigen genau das, was es liefert.
 | **Auffälligkeiten** | alle Hinweise aller Mitglieder (07 §6): Name, Hinweis | Art des Hinweises | alle (Hinweise zur Bankverbindung für Nur lesen nur als Kurzbezeichnung) |
 | **BLSV-Meldung** | §4 | Stichtag | alle |
 | **Alle Mitglieder** | Gesamtexport §5 | Ehemalige einschließen | alle (Beitragsspalten mit `beitraege.sehen`, Bankspalten nur mit `bankdaten.sehen` – nicht Nur lesen) |
-| **Eigene Auswahl** | Name, Vorname und die angehakten Spalten (unten) | Abteilung, Status, Geschlecht, Alter von/bis, Jahrgang von/bis, Spalten | alle (keine Bank- und Beitragsspalten) |
+| **Eigene Auswahl** | Name, Vorname und die angehakten Spalten (unten) | Vorlage (Fußball, #147), Abteilung, Status, Geschlecht, Alter von/bis, Jahrgang von/bis, Spalten | alle (keine Bank- und Beitragsspalten) |
 
 ¹ Damit ein Brief geschrieben, ein Geschenk vorbeigebracht oder angerufen
 werden kann: nach den Spalten der Ansicht `Straße` · `PLZ` · `Ort` ·
@@ -143,7 +143,8 @@ Reiter nach den übrigen Listen.
 - Über der Tabelle steht die Zahl der Treffer („12 Mitglieder passen zu
   dieser Auswahl.“). Die Kopfzeile des PDF beschreibt die Filter, z. B.
   „Gymnastik · nur aktive · Alter ab 67“ oder „Fußball · nur aktive ·
-  Jahrgang 2012 bis 2013“. Dateiname `eigene-auswahl-JJJJ-MM-TT`.
+  Jahrgang 2012 bis 2013“. Dateiname `eigene-auswahl-JJJJ-MM-TT` (mit
+  Fußball-Vorlage siehe unten).
 - Die Filterwerte (Abteilungs-ID, Status, Geschlecht, Zahlen, Spalten)
   sind **Auswahlkriterien, keine Personendaten** und stehen wie bei den
   anderen Listen in der Adresse, z. B.
@@ -152,6 +153,40 @@ Reiter nach den übrigen Listen.
   Daten nur im POST trägt: dort stehen sie neben Namen und Anschriften und
   zusammen mit dem Suchtext, hier gibt es keinen Freitext, und ein Link
   soll eine Auswahl vorbelegen können (Vorlagen, #147).
+
+#### Fußball-Vorlagen (#147)
+
+Für den Fußball gibt es fertige **Vorlagen** als erste Auswahl „Vorlage“
+über den Filtern: „keine“ (Standard), **G-, F-, E-, D-, C-, B-, A-Jugend
+und Herren** (Mirko, 14.12.2026). Es gibt kein Feld „Mannschaft“; die
+Mannschaft ergibt sich **aus dem Jahrgang**. Nichts in den Einstellungen.
+
+- **Regel** (DFB, an einer Stelle: `App\Listen\FussballVorlage`):
+  Stichtag ist heute. Ab 1. Juli des Jahres J gilt die Saison J/J+1, davor
+  (J−1)/J; **E** ist das zweite Jahr der Saison (2026/27 → E = 2027).
+  Altersklassen G = U7, F = U9, E = U11, D = U13, C = U15, B = U17,
+  A = U19; eine Jugend U*u* hat die **Jahrgänge E−u und E−u+1**. Die
+  G-Jugend hat **E−7 und jünger** (ohne Untergrenze), die **Herren E−20
+  und älter** (ohne Obergrenze), **Frauen eingeschlossen** – jede Vorlage
+  nimmt alle Geschlechter. Keine Vorlage „Alte Herren“.
+  Saison 2026/27: G ≥ 2020, F 2018/2019, E 2016/2017, D 2014/2015,
+  C 2012/2013, B 2010/2011, A 2008/2009, Herren ≤ 2007.
+- Die Vorlage ist ein **eigener Filter** (`vorlage=e-jugend`): sie wählt
+  die Abteilung Fußball, solange unter „Abteilung“ „Alle“ steht, und die
+  Jahrgänge der Mannschaft; eine Zahl in „Jahrgang von/bis“ ersetzt die
+  jeweilige Grenze. Status, Geschlecht, Alter und Spalten bleiben wie
+  gewählt – Standard nur aktive, mit „aktive und passive“ auch passive;
+  Ehemalige nie.
+- Die **Abteilung Fußball** ist die mit BLSV-Nummer `09` (Startbestand,
+  07 §2), sonst die mit dem Namen „Fußball“ (Groß-/Kleinschreibung egal).
+  Gibt es keine, steht ein Hinweis über dem Filter, und die Vorlage wählt
+  nur nach Jahrgang aus.
+- Über der Tabelle steht, welche Jahrgänge gelten: „E-Jugend, Saison
+  2026/27: Jahrgänge 2016 und 2017.“ (G: „Jahrgang 2020 und jünger“,
+  Herren: „Jahrgang 2007 und älter“). Die Filterzeile des PDF beginnt mit
+  Vorlage und Saison: „E-Jugend, Saison 2026/27 · Fußball · nur aktive ·
+  Jahrgang 2016 bis 2017“. Dateiname `<vorlage>-<saison>`, z. B.
+  `e-jugend-2026-27.pdf`.
 
 ### Auffälligkeiten
 
