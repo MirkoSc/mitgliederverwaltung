@@ -33,6 +33,10 @@ return [
                 'text' => 'Unter „Listen“ gibt es die neue Liste „Eigene Auswahl“. Dort klicken Sie sich eine Mitgliederliste zusammen, zum Beispiel alle aktiven Mitglieder der Gymnastik ab 67 Jahren, und wählen die Spalten aus. Mit der leeren Spalte „noch dabei?“ eignet sich die Liste als PDF für die Trainer zum Ankreuzen. Gespeichert wird nichts, und aus der Liste heraus wird nichts geändert.',
             ],
             [
+                'titel' => 'Fußball-Vorlagen',
+                'text' => 'In der Liste „Eigene Auswahl“ gibt es für den Fußball fertige Vorlagen: G-, F-, E-, D-, C-, B- und A-Jugend sowie Herren. Ein Klick wählt die Abteilung Fußball und die passenden Jahrgänge der laufenden Saison. Über der Liste steht, welche Jahrgänge gelten, und das PDF für den Trainer trägt den Namen der Vorlage und die Saison.',
+            ],
+            [
                 'titel' => 'Neue Anleitung in der Hilfe',
                 'text' => 'Die Hilfe im Benutzermenü hat eine neue Anleitung „Liste für Trainer erstellen“. Sie zeigt Schritt für Schritt, wie Sie einem Trainer die Liste seiner Mannschaft als PDF schicken.',
             ],
