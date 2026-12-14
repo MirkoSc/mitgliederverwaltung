@@ -10,3 +10,28 @@
 .listen-export-formular .formular-aktionen {
     position: static;
 }
+
+/* Number filters (age, year of birth, issue #146): short fields, a "von"
+   and "bis" fit side by side even on a phone. In em, so they grow with
+   the large type of the Barrierefrei-Modus. */
+.filter .feld-zahl {
+    flex: 1 1 6em;
+}
+
+@media (min-width: 48rem) {
+    .filter .feld-zahl {
+        flex: 0 1 8em;
+    }
+}
+
+/* A choice of several (the columns of "Eigene Auswahl"): folded away on
+   its own line, the summary names what is chosen; inside, the boxes in
+   columns as .haken-spalten of the design system. */
+.filter .filter-mehrfach {
+    flex: 1 1 100%;
+}
+
+.filter-mehrfach .haken-spalten {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr));
+    column-gap: var(--abstand-4);
+}

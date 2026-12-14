@@ -14,6 +14,8 @@ final readonly class ListenErgebnis
      *        (e.g. members without a birth date in the BLSV report)
      * @param string $filterbeschreibung the filters in words for the head of
      *        the PDF, e.g. "Monat Januar 2027 · nur runde"; empty = no line
+     * @param list<string> $infos shown above the table as plain information
+     *        (e.g. the number of hits), never in the export
      */
     public function __construct(
         public array $spalten,
@@ -21,6 +23,7 @@ final readonly class ListenErgebnis
         public array $hinweise = [],
         public ?ListenNavigation $navigation = null,
         public string $filterbeschreibung = '',
+        public array $infos = [],
     ) {
         $schluessel = array_map(static fn(Spalte $s): string => $s->schluessel, $spalten);
         if ($schluessel === [] || count($schluessel) !== count(array_unique($schluessel))) {
