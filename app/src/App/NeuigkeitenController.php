@@ -59,6 +59,6 @@ final readonly class NeuigkeitenController
 
         $zurueck = AnmeldungController::weiter($request->feld('zurueck'));
 
-        return Response::redirect($zurueck ?? Navigation::startseiteFuer($konto), 303);
+        return Response::redirect($zurueck ?? Navigation::startseiteFuer($konto));
     }
 }

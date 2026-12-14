@@ -149,7 +149,6 @@ final class NeuigkeitenTest extends AppTestCase
         $antwort = $this->post('/app/neuigkeiten/gesehen', ['zurueck' => '/app/hilfe']);
 
         self::assertWeiterleitungNach('/app/hilfe', $antwort);
-        self::assertSame(303, $antwort->status);
         self::assertSame(self::LAUFEND, $this->gesehen($this->erika));
         self::assertStringNotContainsString(self::DIALOG, $this->get('/app/hilfe')->body);
 
@@ -171,7 +170,7 @@ final class NeuigkeitenTest extends AppTestCase
             headers: ['x-csrf-token' => $session->csrfToken()],
         ));
 
-        self::assertSame(303, $antwort->status);
+        self::assertSame(302, $antwort->status);
         self::assertSame(self::LAUFEND, $this->gesehen($this->erika));
     }
 
