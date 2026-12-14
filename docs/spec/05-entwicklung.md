@@ -111,6 +111,10 @@ geschützt (PR + grüne CI Pflicht).
 - Fremdbibliotheken: reines PHP, PHP 8.5, aktiv gepflegt, GPL-kompatibel;
   Prüfung im PR notieren. Lieber kleine eigene Implementierung eines exakt
   spezifizierten Protokolls (SMTP, TOTP, QR) als eine große Abhängigkeit.
+  Ebenso die Exporte: xlsx (`XlsxWriter` + `ZipWriter`) und PDF
+  (`PdfWriter`, #144: PDF 1.4 mit den nicht eingebetteten Standardschriften
+  Helvetica/Helvetica-Bold, eine Tabelle über A4-Seiten) statt einer
+  PDF-Bibliothek (09 §1).
 - JS-Bibliotheken vendored unter `public/js/vendor/` mit `README.md`
   (Version, Lizenz, SHA-256), nie per CDN. Geprüft und aufgenommen:
   htmx, Leaflet (Karte, #91), Chart.js 4.6.1 (Statistik, #127: MIT, UMD-Bündel
@@ -121,6 +125,10 @@ geschützt (PR + grüne CI Pflicht).
   MPL-2.0", genutzt unter MIT; Daten der Deutschen Bundesbank), erzeugt von
   `tools/banken-erzeugen.php`, das nur dessen JSON liest. Herkunft und Stand
   stehen im Kopf der Datei; Aktualisieren: `docs/betrieb.md`.
+- Fremde Daten: die Zeichenbreiten in `App\Service\Export\Helvetica`
+  (#144) stammen aus Adobes Core-14-Metriken `Helvetica.afm` und
+  `Helvetica-Bold.afm` (von Adobe zur freien Verwendung und Weitergabe
+  freigegeben), als feste PHP-Tabelle für WinAnsiEncoding.
 - Fremde Daten: `app/data/laender.php` (ISO-3166-1-alpha-2 → deutscher
   Ländername; #127) aus dem npm-Paket `i18n-iso-countries` (MIT), erzeugt
   von `tools/laender-erzeugen.mjs`; Herkunft im Kopf der Datei.

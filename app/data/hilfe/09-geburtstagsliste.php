@@ -27,7 +27,7 @@ return [
             'text' => 'Wollen Sie nur runde Geburtstage sehen? Setzen Sie einen Haken bei **Nur runde Geburtstage**. Wählen Sie dann **Anzeigen**.',
         ],
         [
-            'text' => 'Wählen Sie im Feld **Dateiformat** den Eintrag **Excel-Datei (xlsx)** oder **CSV-Datei (csv)**.',
+            'text' => 'Wählen Sie im Feld **Dateiformat** den Eintrag **Excel-Datei (xlsx)**, **CSV-Datei (csv)** oder **PDF-Datei (pdf)**.',
             'bild' => 'Der Bereich Liste exportieren unter der Liste. Markiert ist das Feld Dateiformat.',
         ],
         [
@@ -35,7 +35,7 @@ return [
             'tipp' => 'Die Datei enthält Mitgliederdaten. Löschen Sie sie, sobald Sie sie nicht mehr brauchen.',
         ],
         [
-            'text' => 'Zum Drucken öffnen Sie die Datei im Tabellenprogramm. Drucken Sie sie dort.',
+            'text' => 'Zum Drucken öffnen Sie die PDF-Datei und drucken Sie sie. Eine Excel- oder CSV-Datei drucken Sie im Tabellenprogramm.',
         ],
     ],
 ];
