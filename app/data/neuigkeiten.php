@@ -36,6 +36,10 @@ return [
                 'titel' => 'Fußball-Vorlagen',
                 'text' => 'In der Liste „Eigene Auswahl“ gibt es für den Fußball fertige Vorlagen: G-, F-, E-, D-, C-, B- und A-Jugend sowie Herren. Ein Klick wählt die Abteilung Fußball und die passenden Jahrgänge der laufenden Saison. Über der Liste steht, welche Jahrgänge gelten, und das PDF für den Trainer trägt den Namen der Vorlage und die Saison.',
             ],
+            [
+                'titel' => 'Neue Anleitung in der Hilfe',
+                'text' => 'Die Hilfe im Benutzermenü hat eine neue Anleitung „Liste für Trainer erstellen“. Sie zeigt Schritt für Schritt, wie Sie einem Trainer die Liste seiner Mannschaft als PDF schicken.',
+            ],
         ],
     ],
     '0.8.0' => [

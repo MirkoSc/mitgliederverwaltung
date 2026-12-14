@@ -150,6 +150,13 @@ Konfiguration nicht `debug => true` hat, und nutzt kein `exec`.
   `einzug-bestaetigen`.
 - Zwei Ehemalige: Nr. 1031 für „Ehemalige anzeigen", Nr. 1032 nur für
   `mitglied-loeschen`, dessen Aufnahme ihn löscht.
+- Dahinter (ab Nr. 1033) fünf Fußball-Kinder der **E-Jugend** für
+  `trainerliste` (#149), vier aktive und ein passives. Ihre Jahrgänge
+  folgen der Saison des heutigen Tages (09, Fußball-Vorlagen, #147), nicht
+  festen Jahreszahlen.
+- Die Demo-Zugänge bekommen den Dialog „Was ist neu" (06 §7) nie zu sehen:
+  sie werden ohne gesehene Version angelegt, und dafür zeigt die Anwendung
+  den Dialog nicht.
 - Am App-Code ändert sich für die Anmeldung **nichts** (keine Hintertür):
   das Skript rechnet den App-Code selbst aus (RFC 6238, wie
   `App\Service\Account\Totp`).
@@ -243,7 +250,8 @@ Abschluss (#119):
 - Rollen mit den echten Anleitungen: Admin sieht alle, Verwaltung alle
   außer `mitglied-loeschen`, Vorstand dazu nicht `beitraege-einziehen` und
   `einzug-bestaetigen`, Nur lesen genau `anmelden`, `mitglied-suchen`,
-  `barrierefrei-modus`, `geburtstagsliste`, `statistik`, `app-installieren`.
+  `barrierefrei-modus`, `geburtstagsliste`, `statistik`, `app-installieren`,
+  `trainerliste`.
 
 ## 8. Die Anleitungen
 
@@ -263,6 +271,7 @@ Abschluss (#119):
 | `12-app-installieren` | Als App auf Handy oder PC installieren | – (`null`) | #129 |
 | `13-beitraege-einziehen` | Beiträge per Lastschrift einziehen | `BeitraegeVerwalten` (Admin, Verwaltung) | – |
 | `14-einzug-bestaetigen` | Einzug bestätigen und Rücklastschrift vermerken | `BeitraegeVerwalten` (Admin, Verwaltung) | – |
+| `15-trainerliste` | Liste für Trainer erstellen | `ListenSehen` | #149 |
 
 `12-app-installieren` beschreibt den Browser, nicht unsere Oberfläche, und
 hat deshalb keine Bilder und keine Aufnahme-Datei; die Browser-Menünamen
