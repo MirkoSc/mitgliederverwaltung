@@ -125,6 +125,7 @@ final readonly class GeburtstageListe implements Liste
                 ['datum' => Datum::fuerDatenbank($zeitraum->nachbar(-1)->von)],
                 ['datum' => Datum::fuerDatenbank($zeitraum->nachbar(1)->von)],
             ),
+            GeburtstageZeitraum::ARTEN[$zeitraum->art] . ' ' . $zeitraum->titel() . ($nurRunde ? ' · nur runde' : ''),
         );
     }
 

@@ -103,6 +103,7 @@ class BeispielListe implements Liste
             $zeilen,
             ['Zwei Personen haben kein Geburtsdatum.'],
             new ListenNavigation('Jahr ' . $filter['jahr'], ['jahr' => (int) $filter['jahr'] - 1], ['jahr' => (int) $filter['jahr'] + 1]),
+            'Jahr ' . $filter['jahr'] . ($filter['gruppe'] === 'alle' ? '' : ' · Gruppe ' . strtoupper((string) $filter['gruppe'])),
         );
     }
 

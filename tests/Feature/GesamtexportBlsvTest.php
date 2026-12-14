@@ -17,6 +17,7 @@ use App\Repository\BeitragsartRepository;
 use App\Repository\MitgliedRepository;
 use App\Service\Verein\VereinRepository;
 use App\Tests\Support\AppTestCase;
+use App\Tests\Support\PdfLeser;
 
 /**
  * "BLSV-Meldung" and "Alle Mitglieder" through the application (docs/spec/
@@ -208,6 +209,25 @@ final class GesamtexportBlsvTest extends AppTestCase
         } finally {
             @unlink($datei);
         }
+    }
+
+    /** The same for the PDF (issue #144): no bank column, no bank detail. */
+    public function testGesamtexportPdfForReadOnlyHasNoBankColumnsAndTheBoardsHasThem(): void
+    {
+        $this->als(Rolle::Lesend);
+
+        $text = new PdfLeser($this->exportieren('alle-mitglieder', ['format' => 'pdf', 'ehemalige' => '1']))->text();
+
+        self::assertStringContainsString('Zahlart', $text);
+        self::assertStringContainsString('Mustermann', $text);
+        foreach (['IBAN', 'BIC', 'Kontoinhaber', 'Mandatsreferenz', 'Mandatsdatum', 'DE02', '202051'] as $verboten) {
+            self::assertStringNotContainsString($verboten, $text);
+        }
+
+        $this->als(Rolle::Vorstand);
+        $text = new PdfLeser($this->exportieren('alle-mitglieder', ['format' => 'pdf']))->text();
+        self::assertStringContainsString('IBAN', $text, 'the check above would see them');
+        self::assertStringContainsString('DE02', $text);
     }
 
     public function testGesamtexportCanIncludeFormerMembers(): void

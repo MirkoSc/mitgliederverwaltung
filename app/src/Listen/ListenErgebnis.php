@@ -12,12 +12,15 @@ final readonly class ListenErgebnis
      * @param list<ListenZeile> $zeilen in the list's own default order
      * @param list<string> $hinweise shown above the table, never in the export
      *        (e.g. members without a birth date in the BLSV report)
+     * @param string $filterbeschreibung the filters in words for the head of
+     *        the PDF, e.g. "Monat Januar 2027 · nur runde"; empty = no line
      */
     public function __construct(
         public array $spalten,
         public array $zeilen,
         public array $hinweise = [],
         public ?ListenNavigation $navigation = null,
+        public string $filterbeschreibung = '',
     ) {
         $schluessel = array_map(static fn(Spalte $s): string => $s->schluessel, $spalten);
         if ($schluessel === [] || count($schluessel) !== count(array_unique($schluessel))) {
