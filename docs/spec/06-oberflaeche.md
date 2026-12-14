@@ -383,9 +383,11 @@ einmal als Dialog nach dem Update. Mit Mirko abgestimmt (14.12.2026).
   gefüllt (`public/css/teile/neuigkeiten.css`).
 - **Dialog nach dem Update:** `user.neuigkeiten_gesehen` (03 §2) merkt die
   zuletzt gesehene Version. Gibt es Versionen > gesehen und ≤ laufend,
-  zeigt die nächste **volle** Seite unter `/app` oder `/admin` (nie eine
-  htmx-Antwort) ein `<dialog>` „Was ist neu" mit diesen Versionen, neueste
-  oben (`App\View\View`, `partials/neuigkeiten-dialog.php`).
+  zeigt die nächste **volle** Seite unter `/app` oder `/admin` (nur auf
+  ein GET, nie eine htmx-Antwort oder eine per POST gezeigte Seite, und
+  nicht vor der erzwungenen Einrichtung des zweiten Faktors) ein
+  `<dialog>` „Was ist neu" mit diesen Versionen, neueste oben
+  (`App\View\View`, `partials/neuigkeiten-dialog.php`).
   - Gerendert offen und nicht modal: **ohne JS** ein Kasten oben auf der
     Seite. `public/js/neuigkeiten.js` macht ihn modal (`showModal`, Fokus
     auf der Überschrift; `aria-labelledby`).
@@ -421,7 +423,7 @@ festem Namen und Logo-Icons, `sw.js` mit `no-cache`, ohne Cache) –
 jedes gestaltete `<details>` trägt `aufklapper` – `DesignsystemTest`;
 Was ist neu (§7): Versionsvergleich, Sortierung, gültige Datei,
 Release-Notizen – `Service\Neuigkeiten\NeuigkeitenTest`; Dialog nur auf
-voller Seite, je Konto, neue Konten ohne, CSRF, Rücksprung nur intern,
+voller Seite (GET, nicht ohne zweiten Faktor), je Konto, neue Konten ohne, CSRF, Rücksprung nur intern,
 Seite für alle Rollen – `Feature\NeuigkeitenTest`; Escape schickt den POST –
 `tests/js/neuigkeiten.test.js`;
 manuelle Prüfliste

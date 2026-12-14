@@ -143,6 +143,35 @@ final class NeuigkeitenTest extends AppTestCase
         self::assertStringContainsString(self::DIALOG, $this->get('/app/hilfe')->body);
     }
 
+    public function testAPageRenderedForAPostNeverCarriesTheDialog(): void
+    {
+        $this->anmelden($this->erika);
+
+        // A form with an error is shown again under the POST's address -
+        // "Verstanden" could not return there with a GET.
+        $fehler = $this->post('/app/konto/passwort', ['aktuell' => 'falsch', 'passwort' => '', 'passwort_wiederholung' => '']);
+
+        self::assertSame(422, $fehler->status);
+        self::assertStringContainsString('<h1>', $fehler->body);
+        self::assertStringNotContainsString(self::DIALOG, $fehler->body);
+        // ... and it is still there on the next full page.
+        self::assertStringContainsString(self::DIALOG, $this->get('/app/konto/passwort')->body);
+    }
+
+    public function testAnAccountThatMustSetUpItsSecondFactorSeesNoDialog(): void
+    {
+        $this->pdo->prepare('UPDATE `user` SET mfa_method = NULL WHERE id = ?')->execute([$this->erika]);
+        $this->anmelden($this->erika);
+
+        $einrichtung = $this->get('/app/konto/zweiter-faktor');
+
+        // The guard would send "Verstanden" to the setup page, so the
+        // dialog would come back on every page.
+        self::assertSame(200, $einrichtung->status);
+        self::assertStringNotContainsString(self::DIALOG, $einrichtung->body);
+        self::assertSame('0.8.0', $this->gesehen($this->erika));
+    }
+
     public function testUnderstoodEndsTheDialogForThisAccountOnly(): void
     {
         $this->anmelden($this->erika);

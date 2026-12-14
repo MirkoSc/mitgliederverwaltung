@@ -31,7 +31,7 @@ return [
         'punkte' => [
             [
                 'titel' => 'BLSV-Meldung',
-                'text' => 'Die BLSV-Meldung hat jetzt eine Zeile je Mitglied. Nummern stehen ohne führende Null in der Datei, das Geburtsdatum als Text.',
+                'text' => 'Die BLSV-Meldung hat jetzt genau das Format, das der BLSV erwartet.',
             ],
             [
                 'titel' => 'Vereinsdaten sichern und übertragen',

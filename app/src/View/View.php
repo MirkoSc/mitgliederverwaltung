@@ -62,8 +62,11 @@ final class View
     /** @var (\Closure(Konto): list<VersionNeuigkeiten>)|null news an account has not seen (issue #145) */
     private ?\Closure $neuigkeitenQuelle = null;
 
-    /** Whether this request is htmx swapping part of a page - set by the Kernel. */
-    private bool $teilanfrage = false;
+    /**
+     * Whether this request asks for a full page: a GET that is not htmx
+     * swapping part of a page - set by the Kernel.
+     */
+    private bool $vollseite = true;
 
     /**
      * @param list<string> $stylesheets URLs below the docroot, in order:
@@ -84,13 +87,14 @@ final class View
     }
 
     /**
-     * An htmx request (App\Http\Request::istHtmx()). Its answer may still be
-     * rendered with the layout, but it is never "the next full page" that
-     * shows the news dialog (issue #145).
+     * Whether the request is a plain GET (no htmx, App\Http\Request::
+     * istHtmx()). Only such a page shows the news dialog (issue #145): an
+     * htmx answer may still come with the layout, and a page rendered for a
+     * POST (a form with an error) has no address the dialog could return to.
      */
-    public function setTeilanfrage(bool $teilanfrage): void
+    public function setVollseite(bool $vollseite): void
     {
-        $this->teilanfrage = $teilanfrage;
+        $this->vollseite = $vollseite;
     }
 
     public function setLogo(string $url): void
@@ -211,7 +215,8 @@ final class View
     /**
      * Where full pages behind the login learn which news the account has
      * not seen yet ("Was ist neu", issue #145). Asked when such a page is
-     * rendered, never for an htmx request.
+     * rendered for a plain GET, never for an htmx request or a POST, and
+     * not while the account still has to set up its second factor.
      *
      * @param \Closure(Konto): list<VersionNeuigkeiten> $neuigkeitenQuelle
      */
@@ -225,7 +230,12 @@ final class View
      */
     private function neuigkeiten(Area $bereich): array
     {
-        if (!$bereich->mitNavigation() || $this->konto === null || $this->teilanfrage || $this->neuigkeitenQuelle === null) {
+        if (!$bereich->mitNavigation() || !$this->vollseite || $this->neuigkeitenQuelle === null) {
+            return [];
+        }
+        // Without a second factor App\Http\LoginGuard sends "Verstanden"
+        // to the setup page, so the dialog would come back on every page.
+        if ($this->konto === null || !$this->konto->zweiterFaktor) {
             return [];
         }
         try {
