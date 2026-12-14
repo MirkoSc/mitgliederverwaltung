@@ -38,6 +38,7 @@ use App\Service\Migration\Migrator;
 use App\Service\SystemCheck\SystemCheck;
 use App\Service\Update\DenyHtaccess;
 use App\Service\Update\UpdateService;
+use App\Support\Version;
 use App\View\Area;
 use App\View\View;
 
@@ -220,6 +221,9 @@ final readonly class InstallController
             $id = new BenutzerVerwaltung(
                 $pdo,
                 new PasswordPolicy($this->paths->dataDir() . '/haeufige-passwoerter.txt'),
+                // The first admin has seen the news of the release it
+                // installs (issue #145).
+                version: is_file($this->paths->versionFile()) ? Version::fromFile($this->paths->versionFile())->value : null,
             )->ersterAdmin(
                 $eingabe['admin']['email'],
                 $eingabe['admin']['name'],

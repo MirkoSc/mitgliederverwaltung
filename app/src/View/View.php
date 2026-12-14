@@ -6,6 +6,7 @@ namespace App\View;
 
 use App\Domain\Konto;
 use App\Http\HttpMethod;
+use App\Service\Neuigkeiten\VersionNeuigkeiten;
 
 /**
  * Minimal template renderer: plain PHP templates inside the one layout.
@@ -58,6 +59,15 @@ final class View
     /** @var (\Closure(): string)|null short name of the club (11 section 3) */
     private ?\Closure $nameQuelle = null;
 
+    /** @var (\Closure(Konto): list<VersionNeuigkeiten>)|null news an account has not seen (issue #145) */
+    private ?\Closure $neuigkeitenQuelle = null;
+
+    /**
+     * Whether this request asks for a full page: a GET that is not htmx
+     * swapping part of a page - set by the Kernel.
+     */
+    private bool $vollseite = true;
+
     /**
      * @param list<string> $stylesheets URLs below the docroot, in order:
      *        the design system first, then the parts in public/css/teile/
@@ -74,6 +84,17 @@ final class View
     public function setCurrentPath(string $path): void
     {
         $this->currentPath = $path;
+    }
+
+    /**
+     * Whether the request is a plain GET (no htmx, App\Http\Request::
+     * istHtmx()). Only such a page shows the news dialog (issue #145): an
+     * htmx answer may still come with the layout, and a page rendered for a
+     * POST (a form with an error) has no address the dialog could return to.
+     */
+    public function setVollseite(bool $vollseite): void
+    {
+        $this->vollseite = $vollseite;
     }
 
     public function setLogo(string $url): void
@@ -191,6 +212,39 @@ final class View
         $this->nameQuelle = $nameQuelle;
     }
 
+    /**
+     * Where full pages behind the login learn which news the account has
+     * not seen yet ("Was ist neu", issue #145). Asked when such a page is
+     * rendered for a plain GET, never for an htmx request or a POST, and
+     * not while the account still has to set up its second factor.
+     *
+     * @param \Closure(Konto): list<VersionNeuigkeiten> $neuigkeitenQuelle
+     */
+    public function setNeuigkeitenQuelle(\Closure $neuigkeitenQuelle): void
+    {
+        $this->neuigkeitenQuelle = $neuigkeitenQuelle;
+    }
+
+    /**
+     * @return list<VersionNeuigkeiten>
+     */
+    private function neuigkeiten(Area $bereich): array
+    {
+        if (!$bereich->mitNavigation() || !$this->vollseite || $this->neuigkeitenQuelle === null) {
+            return [];
+        }
+        // Without a second factor App\Http\LoginGuard sends "Verstanden"
+        // to the setup page, so the dialog would come back on every page.
+        if ($this->konto === null || !$this->konto->zweiterFaktor) {
+            return [];
+        }
+        try {
+            return ($this->neuigkeitenQuelle)($this->konto);
+        } catch (\Throwable) {
+            return []; // never let the news break a page
+        }
+    }
+
     private function anzeigename(): string
     {
         if ($this->nameQuelle !== null) {
@@ -234,6 +288,7 @@ final class View
                 // Only asked for pages with a navigation - the public pages
                 // have no account that could release it.
                 'wartung' => $bereich->mitNavigation() && $this->wartungQuelle !== null ? ($this->wartungQuelle)() : null,
+                'neuigkeiten' => $this->neuigkeiten($bereich),
                 'content' => $content,
                 'bereich' => $bereich,
                 'pfad' => $this->currentPath,

@@ -22,7 +22,7 @@
 |---|---|
 | `schema_version` | version, applied_at |
 | `setting` | name PK (nicht `key`: reserviertes Wort), value (JSON), updated_at |
-| `user` | email UNIQUE, name, password_hash, status (`eingeladen`/`aktiv`/`gesperrt`), rolle (`admin`/`vorstand`), modus_barrierefrei, mfa_method NULL, session_epoch, created_at, last_login_at |
+| `user` | email UNIQUE, name, password_hash, status (`eingeladen`/`aktiv`/`gesperrt`), rolle (`admin`/`vorstand`), modus_barrierefrei, mfa_method NULL, session_epoch, created_at, last_login_at, neuigkeiten_gesehen NULL (zuletzt gesehene Version von „Was ist neu", 06 §7; Migration 304: bestehende Konten `0.8.0`, neue Konten die laufende Version, NULL = kein Dialog) |
 | `mfa_totp` | user_id, secret_enc, last_step NULL, created_at (erst nach dem ersten richtigen Code geschrieben) |
 | `mfa_email_code` | user_id, code_hash, expires_at, attempts, created_at |
 | `mfa_backup_code` | id, user_id, code_hash, used_at NULL, created_at |

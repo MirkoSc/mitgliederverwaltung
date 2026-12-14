@@ -1,0 +1,152 @@
+/*
+ * "Was ist neu" (issue #145, docs/spec/06-oberflaeche.md section 7): the
+ * page in the user menu and the dialog after an update. Tokens from app.css
+ * only, so dark mode and the Barrierefrei-Modus apply by themselves.
+ *
+ * The one distinct thing is the line of versions: each version hangs on a
+ * vertical line with a dot, the newest one filled - the releases as a
+ * path from now back to the start.
+ */
+
+.neuigkeiten {
+    --neu-punkt: 0.875rem;
+    --neu-linie: 2px;
+
+    max-width: var(--text-breite);
+}
+
+.neuigkeiten-version {
+    position: relative;
+    padding: 0 0 var(--abstand-6) var(--abstand-5);
+    border-left: var(--neu-linie) solid var(--farbe-rand);
+}
+
+/* The path ends at the first version: no line below its dot. */
+.neuigkeiten-version:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+}
+
+/* The dot on the line, level with the heading. */
+.neuigkeiten-version::before {
+    content: "";
+    position: absolute;
+    top: 0.45em;
+    left: calc((var(--neu-punkt) + var(--neu-linie)) / -2);
+    width: var(--neu-punkt);
+    height: var(--neu-punkt);
+    box-sizing: border-box;
+    border: 2px solid var(--farbe-haupt);
+    border-radius: 50%;
+    background: var(--farbe-flaeche);
+}
+
+.neuigkeiten-version:first-child::before {
+    background: var(--farbe-haupt);
+}
+
+.neuigkeiten-ueberschrift {
+    margin: 0 0 var(--abstand-3);
+}
+
+.neuigkeiten-punkte {
+    display: grid;
+    gap: var(--abstand-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.neuigkeiten-punkte strong {
+    display: block;
+}
+
+.neuigkeiten-punkte p {
+    margin: 0;
+}
+
+.modus-barrierefrei .neuigkeiten {
+    --neu-punkt: 1.125rem;
+    --neu-linie: 3px;
+}
+
+/* ---------------------------------------------------------------- Dialog */
+
+/* Modal (with the script): a column with a fixed head and foot; only the
+   versions scroll. */
+.neuigkeiten-dialog {
+    width: min(40rem, calc(100vw - var(--abstand-4)));
+    max-height: min(85vh, 48rem);
+    padding: 0;
+    border: 2px solid currentColor;
+    border-radius: var(--radius);
+    background: var(--farbe-flaeche);
+    color: var(--farbe-text);
+}
+
+.neuigkeiten-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.neuigkeiten-dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+.neuigkeiten-dialog-kopf,
+.neuigkeiten-dialog-fuss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--abstand-2) var(--abstand-4);
+    padding: var(--abstand-3) var(--abstand-5);
+}
+
+.neuigkeiten-dialog-kopf {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--farbe-rand);
+}
+
+.neuigkeiten-dialog-kopf h2 {
+    margin: 0;
+}
+
+.neuigkeiten-dialog-inhalt {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--abstand-4) var(--abstand-5) var(--abstand-5);
+}
+
+.neuigkeiten-dialog-inhalt > p {
+    margin: 0 0 var(--abstand-4);
+}
+
+.neuigkeiten-dialog-fuss {
+    justify-content: flex-end;
+    margin: 0;
+    border-top: 1px solid var(--farbe-rand);
+}
+
+/* Without the script the dialog stays open but not modal: a box at the top
+   of the page, in the flow, as wide as the content. */
+.neuigkeiten-dialog[open]:not(:modal) {
+    position: static;
+    width: auto;
+    max-width: var(--text-breite);
+    max-height: none;
+    margin: 0 0 var(--abstand-5);
+}
+
+@media (max-width: 47.99rem) {
+    .neuigkeiten-dialog-kopf,
+    .neuigkeiten-dialog-fuss,
+    .neuigkeiten-dialog-inhalt {
+        padding-left: var(--abstand-4);
+        padding-right: var(--abstand-4);
+    }
+
+    .neuigkeiten-dialog-fuss .knopf {
+        flex: 1 1 auto;
+    }
+}

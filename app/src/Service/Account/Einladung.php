@@ -37,12 +37,14 @@ final readonly class Einladung
         private \PDO $pdo,
         private PasswordPolicy $policy,
         private PasswordHasher $passwoerter = new PasswordHasher(),
+        /** The running version: a new account has seen its news (issue #145). */
+        private ?string $version = null,
     ) {
     }
 
     public static function aus(Dienste $dienste): self
     {
-        return $dienste->dienst(self::class, static fn(Dienste $d): self => new self($d->pdo(), PasswordPolicy::aus($d)));
+        return $dienste->dienst(self::class, static fn(Dienste $d): self => new self($d->pdo(), PasswordPolicy::aus($d), version: $d->version->value));
     }
 
     /**
@@ -66,7 +68,7 @@ final readonly class Einladung
         }
 
         try {
-            $userId = $this->benutzer()->insert($email, $name, '', BenutzerStatus::Eingeladen, $rolle, $now, $barrierefrei);
+            $userId = $this->benutzer()->insert($email, $name, '', BenutzerStatus::Eingeladen, $rolle, $now, $barrierefrei, $this->version);
         } catch (\PDOException $e) {
             // Two admins inviting the same address at the same moment: the
             // UNIQUE key decides.

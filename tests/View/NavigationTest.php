@@ -49,9 +49,10 @@ final class NavigationTest extends TestCase
     {
         $menue = Navigation::benutzermenue(new Konto(1, 'V', Rolle::Vorstand));
 
-        self::assertSame(['Passwort ändern', 'Zweiter Faktor', 'Barrierefrei-Modus einschalten', 'Hilfe', 'Abmelden'], self::labels($menue));
+        self::assertSame(['Passwort ändern', 'Zweiter Faktor', 'Barrierefrei-Modus einschalten', 'Was ist neu', 'Hilfe', 'Abmelden'], self::labels($menue));
         self::assertSame(HttpMethod::Post, $menue[2]->methode, 'switching is a write');
-        self::assertSame(HttpMethod::Post, $menue[4]->methode, 'logging out is a write');
+        self::assertSame(HttpMethod::Post, $menue[5]->methode, 'logging out is a write');
+        self::assertSame('/app/neuigkeiten', $menue[3]->href, 'what is new sits next to the help (issue #145)');
         self::assertSame('Barrierefrei-Modus ausschalten', Navigation::benutzermenue(new Konto(1, 'V', Rolle::Vorstand, barrierefrei: true))[2]->label);
     }
 

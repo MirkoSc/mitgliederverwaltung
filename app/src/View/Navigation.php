@@ -34,6 +34,7 @@ final class Navigation
     public const string BARRIEREFREI = '/app/konto/barrierefrei';
     public const string WEITERARBEITEN = '/app/konto/weiterarbeiten';
     public const string HILFE = '/app/hilfe';
+    public const string NEUIGKEITEN = '/app/neuigkeiten';
     public const string ABMELDEN = '/abmelden';
 
     /**
@@ -59,8 +60,8 @@ final class Navigation
 
     /**
      * The user menu (06 section 2): own password, second factor, the
-     * Barrierefrei-Modus switch, the help (12 section 1, issue #114) and
-     * logging out - things every account does for itself, so none of them
+     * Barrierefrei-Modus switch, what is new (issue #145), the help (12
+     * section 1, issue #114) and logging out - things every account does for itself, so none of them
      * needs a right.
      *
      * @return list<NavItem>
@@ -75,6 +76,7 @@ final class Navigation
                 self::BARRIEREFREI,
                 methode: HttpMethod::Post,
             ),
+            new NavItem('Was ist neu', self::NEUIGKEITEN),
             new NavItem('Hilfe', self::HILFE),
             new NavItem('Abmelden', self::ABMELDEN, methode: HttpMethod::Post),
         ];

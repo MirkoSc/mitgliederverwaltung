@@ -21,6 +21,7 @@ use App\Database\ConnectionFactory;
 use App\Service\Account\BenutzerRegelVerstoss;
 use App\Service\Account\BenutzerVerwaltung;
 use App\Service\Account\PasswordPolicy;
+use App\Support\Version;
 
 if (PHP_SAPI !== 'cli') {
     exit(1);
@@ -55,6 +56,7 @@ try {
     $verwaltung = new BenutzerVerwaltung(
         ConnectionFactory::create($config),
         new PasswordPolicy($paths->dataDir() . '/haeufige-passwoerter.txt'),
+        version: Version::fromFile($paths->versionFile())->value,
     );
     $id = $verwaltung->ersterAdmin($email, $name, $passwort, $wiederholung);
     fwrite(STDOUT, sprintf("Admin angelegt (ID %d). Anmelden unter /anmelden.\n", $id));

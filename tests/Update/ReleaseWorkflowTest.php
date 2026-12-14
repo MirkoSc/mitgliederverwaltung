@@ -95,6 +95,20 @@ final class ReleaseWorkflowTest extends TestCase
     }
 
     /**
+     * Issue #145: the notes are the points of app/data/neuigkeiten.php for
+     * the tag, written outside dist/ (which is uploaded as a whole); a
+     * missing entry leaves them empty instead of failing the release.
+     */
+    public function testTheReleaseNotesComeFromTheNewsFile(): void
+    {
+        $workflow = self::workflow();
+
+        self::assertStringContainsString('php tools/neuigkeiten.php "$TAG" > "$RUNNER_TEMP/release-notes.md"', $workflow);
+        self::assertStringContainsString('--notes-file "$RUNNER_TEMP/release-notes.md"', $workflow);
+        self::assertStringNotContainsString('--notes ""', $workflow);
+    }
+
+    /**
      * Supply chain (security checklist H-12): every action is pinned to a
      * full commit SHA with the version as a comment, in both workflows - a
      * moved tag must not be able to run other code next to the signing

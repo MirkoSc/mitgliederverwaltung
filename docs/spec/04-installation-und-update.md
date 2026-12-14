@@ -21,7 +21,13 @@ angepasst. Bei Detailfragen gilt Vereinsbelege als Referenz.
     `release/<pfad>`), `setup.php`.
   - Job `publish` (`contents: write`, Secret `RELEASE_SIGNING_KEY`):
     signiert `checksums.txt` mit Ed25519 → `checksums.txt.sig`,
-    veröffentlicht alles als **Pre-Release**. Hier läuft kein
+    veröffentlicht alles als **Pre-Release**. Die **Release-Notizen**
+    sind die Punkte dieser Version aus `app/data/neuigkeiten.php`
+    (06 §7), als Markdown von `tools/neuigkeiten.php <tag>` erzeugt und per
+    `--notes-file` übergeben (Datei außerhalb von `dist/`); fehlt der
+    Eintrag, bleiben sie leer und der Release scheitert nicht. Das Werkzeug
+    lädt nur `App\Service\Neuigkeiten\*` ohne Composer und muss deshalb
+    mit dem PHP des Runners (≥ 8.3) laufen. Hier läuft kein
     Drittanbieter-Code: PHP des Runners (Prüfschritt auf `sodium`) statt
     `setup-php`, `gh release create` statt einer Release-Action; nur
     `actions/*`.

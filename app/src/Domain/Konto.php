@@ -28,6 +28,11 @@ final readonly class Konto
          * setup page (02 section 3, "Erzwungene Einrichtung").
          */
         public bool $zweiterFaktor = true,
+        /**
+         * `user.neuigkeiten_gesehen`: the version whose news the account
+         * has seen last (issue #145); null = nothing recorded, no dialog.
+         */
+        public ?string $neuigkeitenGesehen = null,
     ) {
     }
 
