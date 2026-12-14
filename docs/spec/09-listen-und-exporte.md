@@ -19,8 +19,8 @@ Gesamtexport mit Häkchen „Ehemalige einschließen".
   leiten mit `zurueck` auf diese Adresse zurück. Kein Wechsel auf die
   Mitglieder-Seite. Wer `mitglieder.sehen` nicht hat, sieht die Namen ohne
   Link.
-- **Export** jeder Liste wahlweise als **xlsx** oder **csv**, mit genau
-  den Spalten und Filtern der Ansicht. Ausnahme: Spalten „nur im Export"
+- **Export** jeder Liste wahlweise als **xlsx**, **csv** oder **PDF**, mit
+  genau den Spalten und Filtern der Ansicht. Ausnahme: Spalten „nur im Export"
   (`Spalte::fuerExport()`, z. B. Anschrift und Kontakt bei Geburtstagen und
   Ehrungen, §2) stehen nur in der Datei, damit die Tabelle lesbar bleibt;
   nach ihnen sortiert die Seite nicht.
@@ -33,6 +33,24 @@ Gesamtexport mit Häkchen „Ehemalige einschließen".
     statt einer großen Bibliothek (05 §5). Das ZIP entsteht **im
     Arbeitsspeicher** statt per `ZipArchive`: das schreibt nur in Dateien,
     und ein Export liegt nie auf dem Webspace (CLAUDE.md §4).
+  - PDF (#144) zum Ausdrucken und Weiterschicken, z. B. an einen Trainer.
+    Eigener kleiner Schreiber in reinem PHP (`App\Service\Export\PdfWriter`,
+    05 §5), im Arbeitsspeicher erzeugt: PDF 1.4, Standardschriften
+    Helvetica und Helvetica-Bold (nicht eingebettet, `WinAnsiEncoding`; Text
+    wird nach Windows-1252 umgesetzt, Zeichen ohne Entsprechung werden `?`),
+    Zeichenbreiten aus der Helvetica-Metrik (`Helvetica`). A4, Hochformat,
+    wenn die Tabelle passt, sonst Querformat; ist sie auch dafür zu breit,
+    wird die Schrift kleiner (9 bis 5 pt), lange Zelltexte brechen in der
+    Zelle um. Jede Seite: oben Vereinsname (11 §1; fehlt er, entfällt die
+    Zeile), Titel der Liste und eine Zeile mit den Filtern und „Stand:
+    TT.MM.JJJJ“; darunter die Tabelle mit fetter Kopfzeile auf jeder Seite
+    und dünnen Linien zwischen den Zeilen; unten „Seite x von y“. Kein Logo.
+    Darstellung wie in der Ansicht: Datum `TT.MM.JJJJ`, Geld `1.234,56 €`,
+    Zahlen rechtsbündig. Die Filterzeile liefert die Liste
+    (`ListenErgebnis::$filterbeschreibung`, z. B. „Monat Januar 2027 · nur
+    runde“); ohne sie steht dort nur das Datum. Der Gesamtexport (§5) passt
+    mit seinen rund 30 Spalten nur eng aufs Blatt; zum Weiterverarbeiten
+    ist xlsx gedacht.
   - Dateiname ohne Personendaten, z. B. `geburtstage-2027-03.xlsx`.
 - Exporte sind **unverschlüsselt** – darauf weist der Knopf hin
   („Die Datei enthält Mitgliederdaten im Klartext"). Jeder Export wird
@@ -45,7 +63,7 @@ Gesamtexport mit Häkchen „Ehemalige einschließen".
   der angezeigten Reihenfolge.
 - Der Export ist ein `POST` (`/app/listen/<liste>/export`, CSRF-geschützt):
   er schreibt einen Audit-Eintrag und darf nicht durch einen vorgeladenen
-  Link ausgelöst werden. Format (`xlsx` Standard, `csv`) und die Filter der
+  Link ausgelöst werden. Format (`xlsx` Standard, `csv`, `pdf`) und die Filter der
   Ansicht kommen aus dem Formular. Der Audit-Eintrag (`export.erzeugt`,
   Entität `liste`, ID = Schlüssel der Liste) trägt nur Format und
   Zeilenzahl.
@@ -57,13 +75,14 @@ implementiert (05 §6) und nur sagt, **was** sie zeigt: `filter()`
 (`ListenFilter::auswahl/haken/jahr/datum`; Werte kommen immer validiert an),
 `ergebnis($filter, $konto)` mit `Spalte`n (Text, Datum, Zahl, Geld in Cent),
 `ListenZeile`n (Werte nach Spaltenschlüssel, Mitglied-ID für den Klick,
-optional eine Marke wie „rund"), Hinweisen über der Tabelle und optional einer
-`ListenNavigation` (Zurück/Vor durch Zeiträume), sowie `dateiname()` (ohne
+optional eine Marke wie „rund"), Hinweisen über der Tabelle, optional einer
+`ListenNavigation` (Zurück/Vor durch Zeiträume) und optional einer
+`filterbeschreibung` für den Kopf des PDF, sowie `dateiname()` (ohne
 Personendaten). Seite, Sortierung, Blättern und Export sind für alle gleich
 (`ListenController`, `ListenAnsicht`, `ListenExport`). Was eine Rolle nicht
 sehen darf (Beitragsspalten, Bankspalten, Hinweistexte zur
 Bankverbindung), lässt `ergebnis()` anhand des Kontos weg – Ansicht und
-Export (csv und xlsx) zeigen genau das, was es liefert.
+Export (csv, xlsx und PDF) zeigen genau das, was es liefert.
 
 ## 2. Die Listen
 
@@ -245,11 +264,15 @@ Geburtstagsfenster Woche/Monat/Jahr über den Jahreswechsel, 29.02., runde
 Alter; Ehrungsjahr-Berechnung inkl. unbekanntem Eintritt und „nur offene";
 csv mit BOM, `;` und Feldern mit Semikolon/Anführungszeichen/Zeilenumbruch;
 xlsx öffnet sich (gültiges ZIP, Inhalt per Rücklesen geprüft), Datum als
-Datumszelle; BLSV-Export hat exakt die Spalten der Vorlage in der
-Reihenfolge; Export von Geburtstagen und Ehrungen mit den Kontaktspalten,
+Datumszelle; PDF mit gültigem Aufbau (`%PDF-1.4`, xref-Offsets, `startxref`,
+`%%EOF`, Rücklesen mit `tests/Support/PdfLeser`), Umlaute und `€` als
+Windows-1252-Bytes, mehrere Seiten mit Kopfzeile und „Seite x von y“,
+Querformat bei vielen Spalten (`PdfWriterTest`), Audit-Eintrag mit Format
+`pdf`, ohne CSRF-Token abgewiesen (`ListenSeiteTest`); BLSV-Export hat exakt die Spalten der Vorlage in der
+Reihenfolge; Export von Geburtstagen und Ehrungen mit den Kontaktspalten (auch im PDF),
 die Ansicht ohne sie (`GeburtstageListeTest`, `EhrungenListeTest`,
 `ListenAnsichtTest`); Vorstand und Nur lesen sehen „Selbst kassieren" und die
-Beitragsspalten, aber keine Knöpfe; Nur lesen bekommt in Ansicht, csv und
+Beitragsspalten, aber keine Knöpfe; Nur lesen bekommt in Ansicht, csv, PDF und
 xlsx keine Bankspalten und keine Bankdaten (`GesamtexportBlsvTest`,
 `NurLesenTest`); jeder Export erzeugt einen Audit-Eintrag.
 `/app/listen` liefert die Geburtstagsliste; Personen-Links zeigen auf die

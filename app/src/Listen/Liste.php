@@ -15,7 +15,7 @@ use App\Support\Erweiterung;
  * An issue adds its list as `app/src/Listen/<Name>Liste.php`, and the page
  * finds it (App\Listen\Listen). A list only says what it shows - its
  * filters, its columns and rows; the page with table or cards, sorting,
- * paging and the export as xlsx or csv are the same for all of them
+ * paging and the export as xlsx, csv or PDF are the same for all of them
  * (App\App\ListenController, App\Service\Export\ListenExport).
  */
 interface Liste extends Erweiterung

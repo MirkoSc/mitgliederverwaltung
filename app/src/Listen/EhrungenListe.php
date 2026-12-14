@@ -149,6 +149,7 @@ final readonly class EhrungenListe implements Liste
             ],
             $zeilen,
             $hinweise,
+            filterbeschreibung: 'Jahr ' . $jahr . ($nurOffene ? ' · nur offene' : ''),
         );
     }
 

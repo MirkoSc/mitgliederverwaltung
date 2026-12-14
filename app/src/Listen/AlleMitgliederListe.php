@@ -189,7 +189,7 @@ final class AlleMitgliederListe implements Liste
             $zeilen[] = new ListenZeile($werte, $m->id);
         }
 
-        return new ListenErgebnis($spalten, $zeilen);
+        return new ListenErgebnis($spalten, $zeilen, filterbeschreibung: $filter['ehemalige'] === true ? 'mit Ehemaligen' : '');
     }
 
     public function dateiname(array $filter): string

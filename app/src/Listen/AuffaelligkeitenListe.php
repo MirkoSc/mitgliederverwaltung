@@ -91,7 +91,9 @@ final readonly class AuffaelligkeitenListe implements Liste
             $zeilen = self::inMitgliederReihenfolge([...$zeilen, ...self::ruecklastschriftZeilen($mitglieder, $jahre)], $mitglieder);
         }
 
-        return new ListenErgebnis(self::spalten(), $zeilen);
+        $bezeichnung = $art === self::ALLE ? '' : ($this->filter()[0]->optionen[$art] ?? '');
+
+        return new ListenErgebnis(self::spalten(), $zeilen, filterbeschreibung: $bezeichnung);
     }
 
     /**

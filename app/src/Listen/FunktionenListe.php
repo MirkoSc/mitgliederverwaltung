@@ -71,7 +71,9 @@ final readonly class FunktionenListe implements Liste
         $funktionId = $filter['funktion'] === 'alle' ? null : (int) $filter['funktion'];
         $zuordnungen = $this->funktionen()->zuordnungen($funktionId, new \DateTimeImmutable('today'));
 
-        return new ListenErgebnis(self::spalten(), self::zeilen($zuordnungen));
+        $bezeichnung = $funktionId === null ? '' : ($this->filter()[0]->optionen[(string) $funktionId] ?? '');
+
+        return new ListenErgebnis(self::spalten(), self::zeilen($zuordnungen), filterbeschreibung: $bezeichnung);
     }
 
     /** @return list<Spalte> */

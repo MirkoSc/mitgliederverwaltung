@@ -65,7 +65,7 @@ final readonly class SelbstKassierenListe implements Liste
         $zeilen = (new SelbstKassierenRepository($this->dienste->pdo()))
             ->offeneBeitraege($jahr, new \DateTimeImmutable('today'));
 
-        return new ListenErgebnis(self::spalten(), self::zeilen($zeilen));
+        return new ListenErgebnis(self::spalten(), self::zeilen($zeilen), filterbeschreibung: 'Jahr ' . $jahr);
     }
 
     /** @return list<Spalte> */

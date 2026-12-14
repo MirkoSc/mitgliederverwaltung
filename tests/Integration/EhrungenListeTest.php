@@ -14,8 +14,10 @@ use App\Repository\EhrungRepository;
 use App\Repository\MitgliedRepository;
 use App\Repository\SettingRepository;
 use App\Service\Export\CsvWriter;
+use App\Service\Export\PdfWriter;
 use App\Service\Migration\Migrator;
 use App\Tests\Support\DatabaseTestCase;
+use App\Tests\Support\PdfLeser;
 
 /** Made-up members only. */
 final class EhrungenListeTest extends DatabaseTestCase
@@ -154,6 +156,12 @@ final class EhrungenListeTest extends DatabaseTestCase
             . "Beispiel, Erika;01.06.2002;25;25 Jahre;;;Musterweg 1;12345;Beispielstadt;0123 456;0170 789;erika@example.org\r\n",
             $csv,
         );
+        $pdf = new PdfLeser(PdfWriter::erzeugen($ergebnis->spalten, $ergebnis->zeilen, 'Liste', filter: $ergebnis->filterbeschreibung, stand: new \DateTimeImmutable('2027-03-10')));
+        $texte = $pdf->textliste(0);
+        foreach (['Straße', 'PLZ', 'Ort', 'Telefon', 'Handy', 'E-Mail', 'Musterweg 1', '12345', 'Beispielstadt', '0123 456', '0170 789', 'erika@example.org'] as $text) {
+            self::assertContains($text, $texte, 'the PDF carries the contact columns too');
+        }
+        self::assertContains('Jahr 2027' . ' · Stand: 10.03.2027', $texte, 'the filters in the head');
         self::assertSame(['Name', 'Eintritt', 'Jahre', 'Stufe', 'Abteilungen', 'Geehrt am'], array_map(static fn(Spalte $s): string => $s->titel, $ergebnis->ansichtSpalten()));
     }
 

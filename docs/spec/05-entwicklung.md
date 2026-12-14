@@ -111,6 +111,10 @@ geschützt (PR + grüne CI Pflicht).
 - Fremdbibliotheken: reines PHP, PHP 8.5, aktiv gepflegt, GPL-kompatibel;
   Prüfung im PR notieren. Lieber kleine eigene Implementierung eines exakt
   spezifizierten Protokolls (SMTP, TOTP, QR) als eine große Abhängigkeit.
+  Ebenso die Exporte: xlsx (`XlsxWriter` + `ZipWriter`) und PDF
+  (`PdfWriter`, #144: PDF 1.4 mit den nicht eingebetteten Standardschriften
+  Helvetica/Helvetica-Bold, eine Tabelle über A4-Seiten) statt einer
+  PDF-Bibliothek (09 §1).
 - JS-Bibliotheken vendored unter `public/js/vendor/` mit `README.md`
   (Version, Lizenz, SHA-256), nie per CDN. Geprüft und aufgenommen:
   htmx, Leaflet (Karte, #91), Chart.js 4.6.1 (Statistik, #127: MIT, UMD-Bündel
@@ -121,6 +125,10 @@ geschützt (PR + grüne CI Pflicht).
   MPL-2.0", genutzt unter MIT; Daten der Deutschen Bundesbank), erzeugt von
   `tools/banken-erzeugen.php`, das nur dessen JSON liest. Herkunft und Stand
   stehen im Kopf der Datei; Aktualisieren: `docs/betrieb.md`.
+- Fremde Daten: die Zeichenbreiten in `App\Service\Export\Helvetica`
+  (#144) stammen aus Adobes Core-14-Metriken `Helvetica.afm` und
+  `Helvetica-Bold.afm` (von Adobe zur freien Verwendung und Weitergabe
+  freigegeben), als feste PHP-Tabelle für WinAnsiEncoding.
 - Fremde Daten: `app/data/laender.php` (ISO-3166-1-alpha-2 → deutscher
   Ländername; #127) aus dem npm-Paket `i18n-iso-countries` (MIT), erzeugt
   von `tools/laender-erzeugen.mjs`; Herkunft im Kopf der Datei.
@@ -140,7 +148,7 @@ Bis zu neun Issues werden gleichzeitig von getrennten Agenten bearbeitet
   | Rechte | `Permission`-Enum ist in #1 **vollständig** angelegt (Tabelle in 02 §6) – nicht erweitern, nur nutzen; fehlt wirklich eins, im PR und in 02 §6 begründen (bisher zweimal bewusst aufgehoben: #87 `beitraege.sehen`; Rolle „Verwaltung“ `admin.verein`, `bankdaten.sehen`, `beitraege.auswerten`) |
   | Navigation | in #1 vollständig (`App\View\Navigation`: Mitglieder `/app/mitglieder`, Familien `/app/familien` (#92), Listen `/app/listen`, Karte `/app/karte` (#91), Beiträge `/app/beitraege`, Einstellungen `/admin`, Benutzermenü). Ein Eintrag erscheint inaktiv, bis seine Route existiert – wer die Route anlegt, schaltet ihn frei |
   | Einstellungs-Abschnitte | eigene Klasse `app/src/Admin/Einstellungen/<Name>Abschnitt.php` (implementiert `Abschnitt`) + Template, automatisch gefunden; Formulare posten an Routen der eigenen Routen-Datei |
-  | Listen | eigene Klasse `app/src/Listen/<Name>Liste.php` (implementiert `Liste`: Filter, Spalten, Zeilen – Seite, Sortierung und csv/xlsx-Export liefert #24, siehe 09 §1), automatisch gefunden, erreichbar unter `/app/listen/<schluessel>` |
+  | Listen | eigene Klasse `app/src/Listen/<Name>Liste.php` (implementiert `Liste`: Filter, Spalten, Zeilen – Seite, Sortierung und csv/xlsx/pdf-Export liefert #24, siehe 09 §1), automatisch gefunden, erreichbar unter `/app/listen/<schluessel>` |
   | Reiter/Abschnitte am Mitglied | eigene Klasse `app/src/App/Mitglied/<Name>Reiter.php` bzw. `…Abschnitt.php` (implementiert `Reiter` bzw. `Abschnitt`), automatisch gefunden; Links und Formulare über `$einbettung` (06 §5), weil das Mitglied auf jeder Listen-Seite stehen kann |
   | Cron-Aufgaben | eigene Klasse `app/src/Service/Cron/<Name>Task.php` (implementiert `CronTask`), automatisch gefunden (01 §5) |
   | Dienste | was ein Bereich braucht, baut er selbst aus `App\Dienste` (`pdo()`, `einstellungen()`, `jobs()`, `view`, `session` …) und teilt es je Request über `$dienste->dienst(Klasse::class, fn)` – keine zentrale Verdrahtung |

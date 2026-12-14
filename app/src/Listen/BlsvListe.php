@@ -129,7 +129,7 @@ final class BlsvListe implements Liste
             $hinweise[] = 'Ohne Abteilung (Mitgliedsnummern): ' . implode(', ', $ohneAbteilung);
         }
 
-        return new ListenErgebnis($spalten, $zeilen, $hinweise);
+        return new ListenErgebnis($spalten, $zeilen, $hinweise, filterbeschreibung: 'Stichtag ' . $stichtag->format('d.m.Y'));
     }
 
     public function dateiname(array $filter): string
