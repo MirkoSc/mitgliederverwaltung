@@ -21,7 +21,7 @@ use App\Listen\SpaltenTyp;
  * and long texts wrap inside their cell.
  *
  * Portrait when the table fits, landscape otherwise; a table too wide even
- * for landscape gets a smaller font (down to 6 pt). Every page carries the
+ * for landscape gets a smaller font (down to 5 pt). Every page carries the
  * club name, the title, the filters and the date on top, the header row of
  * the table, and "Seite x von y" at the bottom. Text only ever goes into the
  * content streams as escaped literal strings: no links, no actions, no
