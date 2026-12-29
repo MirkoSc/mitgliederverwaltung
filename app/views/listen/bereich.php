@@ -177,7 +177,7 @@ $versteckt = static function () use ($ansicht): array {
                 <?php endif; ?>
             </div>
         <?php else: ?>
-            <div class="tabelle-rahmen">
+            <div class="tabelle-rahmen blaettern-ziel" id="listen-tabelle">
                 <table class="liste">
                     <caption><?= $anzahl === 1 ? '1 Eintrag' : e((string) $anzahl) . ' Einträge' ?><?= $ansicht->sortierung !== null ? ', sortiert' : '' ?></caption>
                     <thead>
@@ -239,7 +239,7 @@ $versteckt = static function () use ($ansicht): array {
 
             <?php
             $groesse = $ansicht->groesse;
-            $seitenLink = static fn(int $nummer): string => $bleibt(['seite' => $nummer]);
+            $seitenLink = static fn(int $nummer): string => $bleibt(['seite' => $nummer], 'outerHTML show:#listen-tabelle:top');
             $formAdresse = $pfad;
             $formFelder = $abfrage(['seite' => null, Seitengroesse::PARAMETER => null]);
             $formHtmx = $einbettung->formular('change from:find select, submit');

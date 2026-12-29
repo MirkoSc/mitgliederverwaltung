@@ -117,12 +117,13 @@ final class BeitraegeSeiteTest extends AppTestCase
         $standard = $this->get('/app/beitraege', ['jahr' => '2026'])->body;
         self::assertSame(50, $haken($standard));
         self::assertStringContainsString('Seite 1 von 3</p>', $standard);
-        self::assertStringContainsString('href="/app/beitraege?jahr=2026&amp;seite=2"', $standard);
+        self::assertStringContainsString('href="/app/beitraege?jahr=2026&amp;seite=2#beitraege-tabelle"', $standard, 'a new page starts at the table');
+        self::assertStringContainsString('<div class="tabelle-rahmen blaettern-ziel" id="beitraege-tabelle">', $standard);
 
         $zwei = $this->get('/app/beitraege', ['jahr' => '2026', 'status' => 'alle', 'anzahl' => '100', 'seite' => '2'])->body;
         self::assertSame(20, $haken($zwei));
         self::assertStringContainsString('Seite 2 von 2</p>', $zwei);
-        self::assertStringContainsString('href="/app/beitraege?jahr=2026&amp;status=alle&amp;anzahl=100"', $zwei, 'back to page 1');
+        self::assertStringContainsString('href="/app/beitraege?jahr=2026&amp;status=alle&amp;anzahl=100#beitraege-tabelle"', $zwei, 'back to page 1');
         self::assertStringContainsString('name="zurueck" value="/app/beitraege?jahr=2026&amp;status=alle&amp;anzahl=100&amp;seite=2"', $zwei, 'and after "bezahlt"');
         self::assertStringContainsString('href="/app/beitraege?jahr=2025&amp;anzahl=100"', $zwei, 'the year before');
         $form = substr($zwei, (int) strpos($zwei, '<form class="feld blaettern-anzahl"'));

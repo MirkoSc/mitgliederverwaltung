@@ -207,6 +207,20 @@ final class ListenSeiteTest extends AppTestCase
         self::assertStringContainsString('<noscript><button type="submit"', $form, 'usable without a script');
     }
 
+    /** The pager is at the bottom, a new page starts at the top of the table (issue #163). */
+    public function testPagingScrollsToTheTopOfTheTableSortingDoesNot(): void
+    {
+        $this->als(Rolle::Admin);
+
+        $seite = $this->seite(['seite' => '2']);
+
+        self::assertStringContainsString('<div class="tabelle-rahmen blaettern-ziel" id="listen-tabelle">', $seite);
+        self::assertSame(2, substr_count($seite, 'hx-swap="outerHTML show:#listen-tabelle:top"'), 'exactly "Vorherige" and "Nächste"');
+        foreach (['Vorherige Seite', 'Nächste Seite'] as $knopf) {
+            self::assertMatchesRegularExpression('~<a class="knopf" [^>]*show:#listen-tabelle:top[^>]*>' . $knopf . '</a>~', $seite);
+        }
+    }
+
     public function testWithTheDefaultSizeAndOnePageThereIsNoPager(): void
     {
         $this->als(Rolle::Admin);

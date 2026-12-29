@@ -167,7 +167,7 @@ $statusEtikett = require __DIR__ . '/status-etikett.php';
                 </fieldset>
             </form>
         <?php endif; ?>
-        <div class="tabelle-rahmen">
+        <div class="tabelle-rahmen blaettern-ziel" id="beitraege-tabelle">
             <table class="liste">
                 <caption><?= $anzahl === 1 ? '1 Beitrag' : e($anzahl) . ' Beiträge' ?>, nach Namen</caption>
                 <thead>
@@ -228,7 +228,7 @@ $statusEtikett = require __DIR__ . '/status-etikett.php';
         <?php endif; ?>
 
         <?php
-        $seitenLink = static fn(int $nummer): string => 'href="' . e($link(['seite' => $nummer > 1 ? (string) $nummer : null])) . '"';
+        $seitenLink = static fn(int $nummer): string => 'href="' . e($link(['seite' => $nummer > 1 ? (string) $nummer : null])) . '#beitraege-tabelle"';
         $formAdresse = Navigation::BEITRAEGE;
         // Only the list is swapped: what is ticked for the direct debit above stays.
         $formHtmx = 'hx-get="' . e(Navigation::BEITRAEGE) . '" hx-trigger="change from:find select, submit" hx-target="#beitraege-liste"'

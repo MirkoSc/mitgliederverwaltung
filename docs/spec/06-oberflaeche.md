@@ -191,7 +191,8 @@ der Kopf nicht.
   Suchformular, bei Listen und Beiträgen ist es ein eigenes kleines Formular
   (`partials/blaettern.php`, #158): mit htmx wirkt die Änderung sofort, ohne
   Skript mit dem Knopf „Suchen" bzw. „Übernehmen". Eine neue Anzahl beginnt
-  auf Seite 1. Die Leiste
+  auf Seite 1. Nach „Vorherige/Nächste Seite" steht die Tabelle oben unter
+  der Kopfzeile (`blaettern-ziel`, #163), nicht die alte Scrollposition. Die Leiste
   erscheint auch bei nur einer Seite, sobald eine größere Anzahl gewählt ist
   (sonst käme man von „Alle" nicht zurück).
 - Formulare: einspaltig am Handy, zweispaltig am PC; das lange Formular
