@@ -17,6 +17,15 @@
  * @return array<string, array{datum: string, punkte: list<array{titel: string, text: string}>}>
  */
 return [
+    '0.10.0' => [
+        'datum' => '2026-12-29',
+        'punkte' => [
+            [
+                'titel' => 'Nachname zuerst',
+                'text' => 'In der Liste „Alle Mitglieder“ steht jetzt der Nachname vor dem Vornamen, auf der Seite und in der exportierten Datei.',
+            ],
+        ],
+    ],
     '0.9.0' => [
         'datum' => '2026-12-14',
         'punkte' => [

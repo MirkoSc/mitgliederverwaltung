@@ -78,8 +78,8 @@ final class AlleMitgliederListe implements Liste
         $spalten = [
             Spalte::zahl('mitgliedsnummer', 'Mitgliedsnummer'),
             Spalte::text('titel', 'Titel'),
-            Spalte::text('vorname', 'Vorname'),
             Spalte::text('nachname', 'Nachname'),
+            Spalte::text('vorname', 'Vorname'),
             Spalte::text('namenszusatz', 'Namenszusatz'),
             Spalte::text('geschlecht', 'Geschlecht'),
             Spalte::datum('geburtsdatum', 'Geburtsdatum'),
@@ -144,8 +144,8 @@ final class AlleMitgliederListe implements Liste
             $werte = [
                 'mitgliedsnummer' => $m->mitgliedsnummer,
                 'titel' => $m->titel,
-                'vorname' => $m->vorname,
                 'nachname' => $m->nachname,
+                'vorname' => $m->vorname,
                 'namenszusatz' => $m->namenszusatz,
                 'geschlecht' => $m->geschlecht?->bezeichnung() ?? '',
                 'geburtsdatum' => $m->geburtsdatum,
