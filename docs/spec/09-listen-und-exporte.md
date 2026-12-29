@@ -265,7 +265,9 @@ als Name. Admin bekommt zusätzlich je Mitglied den Status des laufenden
 Jahresbeitrags. Nachweis-Dateien und Versionen sind nicht enthalten (dafür
 gibt es das Backup).
 
-Umsetzung `AlleMitgliederListe`. Als **Beitragsspalten** (nur mit dem Recht
+Umsetzung `AlleMitgliederListe`. Die Zeile beginnt mit Mitgliedsnummer ·
+Titel · **Nachname · Vorname** · Namenszusatz (Nachname zuerst wie in den
+anderen Listen, #157). Als **Beitragsspalten** (nur mit dem Recht
 `beitraege.sehen`, also alle vier Rollen) gelten Beitragsart, Zahlart sowie
 Betrag und Status des Jahresbeitrags des laufenden Jahres. Die
 **Bankspalten** IBAN, BIC, Kontoinhaber, Mandatsreferenz, Mandatsdatum

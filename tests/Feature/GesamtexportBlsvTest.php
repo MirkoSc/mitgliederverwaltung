@@ -157,6 +157,23 @@ final class GesamtexportBlsvTest extends AppTestCase
         self::assertCount(2 + 1, $zeilen, 'two current members, former ones excluded');
     }
 
+    /** The surname comes first, in the view and in the file (issue #157). */
+    public function testGesamtexportHasTheSurnameBeforeTheFirstName(): void
+    {
+        $this->als(Rolle::Admin);
+
+        $zeilen = self::csv($this->exportieren('alle-mitglieder', ['format' => 'csv']));
+        $seite = $this->get('/app/listen/alle-mitglieder')->body;
+
+        self::assertSame(['Mitgliedsnummer', 'Titel', 'Nachname', 'Vorname', 'Namenszusatz'], array_slice($zeilen[0], 0, 5));
+        self::assertSame([['1002', '', 'Beispiel', 'Karl', ''], ['1001', 'Dr.', 'Mustermann', 'Erika', 'von']], array_map(
+            static fn(array $zeile): array => array_slice($zeile, 0, 5),
+            array_slice($zeilen, 1),
+        ));
+        self::assertMatchesRegularExpression('~>Nachname</a></th>\s*<th scope="col"><a [^>]*>Vorname</a></th>~', $seite);
+        self::assertMatchesRegularExpression('~<td data-label="Nachname">\s*Mustermann\s*</td>\s*<td data-label="Vorname">\s*Erika\s*</td>~', $seite);
+    }
+
     public function testGesamtexportTheBoardGetsTheFeeColumns(): void
     {
         $this->als(Rolle::Vorstand);
