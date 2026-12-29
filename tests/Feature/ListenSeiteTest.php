@@ -150,14 +150,78 @@ final class ListenSeiteTest extends AppTestCase
 
         self::assertStringContainsString('Person 050', $erste);
         self::assertStringNotContainsString('Person 051', $erste);
-        self::assertStringContainsString('Seite 1 von 3, je Seite 50 Einträge', $erste);
+        self::assertStringContainsString('Seite 1 von 3</p>', $erste);
         self::assertStringContainsString('Nächste Seite', $erste);
-        self::assertStringNotContainsString('Vorherige Seite', $erste);
+        self::assertStringContainsString('<span class="knopf" aria-disabled="true">Vorherige Seite</span>', $erste);
         self::assertStringContainsString('Person 120', $dritte);
         self::assertStringNotContainsString('Person 100<', $dritte);
-        self::assertStringContainsString('Vorherige Seite', $dritte);
-        self::assertStringNotContainsString('Nächste Seite', $dritte);
+        self::assertStringContainsString('>Vorherige Seite</a>', $dritte);
+        self::assertStringContainsString('<span class="knopf" aria-disabled="true">Nächste Seite</span>', $dritte);
         self::assertStringContainsString('Seite 3 von 3', $this->seite(['seite' => '77']), 'a page beyond the end shows the last');
+    }
+
+    /** "Je Seite" as on the members page: 50, 100, 200 or all (issue #158). */
+    public function testThePageSizeCanBeChosen(): void
+    {
+        $this->als(Rolle::Admin);
+
+        $hundert = $this->seite(['anzahl' => '100', 'seite' => '2']);
+        self::assertStringContainsString('Seite 2 von 2</p>', $hundert);
+        self::assertStringContainsString('Person 101', $hundert);
+        self::assertStringNotContainsString('Person 100', $hundert);
+        self::assertStringContainsString('<option value="100" selected>100</option>', $hundert);
+
+        $alle = $this->seite(['anzahl' => 'alle']);
+        self::assertSame(120, substr_count($alle, '<td class="liste-titel">'));
+        self::assertStringContainsString('Seite 1 von 1</p>', $alle, 'the pager stays, or "Alle" could not be left again');
+        self::assertStringContainsString('Seite 1 von 1</p>', $this->seite(['anzahl' => '200']));
+
+        foreach (['0', '7', '-1', 'ALLE', '<b>'] as $ungueltig) {
+            $seite = $this->seite(['anzahl' => $ungueltig]);
+            self::assertStringContainsString('Seite 1 von 3</p>', $seite, $ungueltig);
+            self::assertStringContainsString('<option value="50" selected>50</option>', $seite);
+        }
+    }
+
+    public function testThePageSizeStaysWhenSortingPagingFilteringAndOpeningAMember(): void
+    {
+        $this->als(Rolle::Admin);
+        $pfad = '/app/listen/' . $this->schluessel;
+
+        $seite = $this->seite(['anzahl' => '100', 'jahr' => '2030', 'sortierung' => 'name', 'richtung' => 'ab', 'seite' => '2']);
+
+        self::assertStringContainsString('href="' . $pfad . '?jahr=2030&amp;sortierung=name&amp;anzahl=100"', $seite, 'sorting, back to page 1');
+        self::assertStringContainsString('href="' . $pfad . '?jahr=2030&amp;sortierung=name&amp;richtung=ab&amp;seite=1&amp;anzahl=100"', $seite, 'paging');
+        self::assertStringContainsString('?jahr=2030&amp;sortierung=name&amp;richtung=ab&amp;seite=2&amp;anzahl=100&amp;mitglied=1"', $seite, 'opening a member');
+        $filter = substr($seite, (int) strpos($seite, '<form class="suche"'));
+        self::assertStringContainsString('<input type="hidden" name="anzahl" value="100">', substr($filter, 0, (int) strpos($filter, '</form>')));
+
+        // The form "Je Seite" carries the state, but no page: a new size starts on page 1.
+        $form = substr($seite, (int) strpos($seite, '<form class="feld blaettern-anzahl"'));
+        $form = substr($form, 0, (int) strpos($form, '</form>'));
+        self::assertStringContainsString('method="get" action="' . $pfad . '" hx-get="' . $pfad . '"', $form);
+        foreach (['jahr' => '2030', 'sortierung' => 'name', 'richtung' => 'ab'] as $name => $wert) {
+            self::assertStringContainsString('<input type="hidden" name="' . $name . '" value="' . $wert . '">', $form);
+        }
+        self::assertStringNotContainsString('name="seite"', $form);
+        self::assertStringContainsString('<noscript><button type="submit"', $form, 'usable without a script');
+    }
+
+    public function testWithTheDefaultSizeAndOnePageThereIsNoPager(): void
+    {
+        $this->als(Rolle::Admin);
+
+        self::assertStringNotContainsString('aria-label="Seiten der Liste"', $this->get('/app/listen/alle-mitglieder')->body);
+        self::assertStringContainsString('aria-label="Seiten der Liste"', $this->seite());
+    }
+
+    public function testTheExportIgnoresThePageSize(): void
+    {
+        $this->als(Rolle::Admin);
+
+        $csv = self::inhalt($this->exportieren(['format' => 'csv', 'anzahl' => '100']));
+
+        self::assertStringContainsString('Person 120', $csv);
     }
 
     public function testFiltersNarrowTheTableAndStayInTheLinks(): void

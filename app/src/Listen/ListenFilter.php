@@ -35,7 +35,7 @@ final readonly class ListenFilter
         public ?int $min = null,
         public ?int $max = null,
     ) {
-        if (preg_match('/^[a-z][a-z0-9_]*$/D', $name) !== 1 || in_array($name, ['sortierung', 'richtung', 'seite', 'format', '_csrf'], true)) {
+        if (preg_match('/^[a-z][a-z0-9_]*$/D', $name) !== 1 || in_array($name, ['sortierung', 'richtung', 'seite', 'anzahl', 'format', '_csrf'], true)) {
             throw new \InvalidArgumentException(sprintf('Filter name "%s" is not allowed.', $name));
         }
     }

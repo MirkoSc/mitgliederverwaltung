@@ -18,6 +18,7 @@ use App\Repository\MitgliedRepository;
 use App\Service\Beitraege\Jahresbeitraege;
 use App\Support\Datum;
 use App\Support\Geld;
+use App\Support\Seitengroesse;
 use App\View\Area;
 use App\View\FlashArt;
 use App\View\Navigation;
@@ -36,7 +37,6 @@ use App\View\Navigation;
  */
 final readonly class BeitraegeController
 {
-    public const int PRO_SEITE = 50;
 
     /** The former "Verteilung der Beiträge" - now StatistikController::PFAD_BEITRAEGE. */
     public const string PFAD_VERTEILUNG = Navigation::BEITRAEGE . '/verteilung';
@@ -90,10 +90,11 @@ final readonly class BeitraegeController
         $gefiltert = $filter === 'alle'
             ? $alle
             : array_values(array_filter($alle, static fn(JahresbeitragZeile $z): bool => $z->beitrag->status->value === $filter));
-        $seiten = max(1, (int) ceil(count($gefiltert) / self::PRO_SEITE));
-        $seite = min($seiten, max(1, (int) $r->feld('seite')));
+        $groesse = Seitengroesse::aus($r->feld(Seitengroesse::PARAMETER));
+        $seite = $groesse->seite($r->feld('seite'), count($gefiltert));
 
-        $abfrage = $filter === 'offen' ? [] : ['status' => $filter];
+        $status = $filter === 'offen' ? [] : ['status' => $filter];
+        $abfrage = [...$status, ...$groesse->parameter()];
 
         return Response::html($this->dienste->view->render('beitraege/seite', [
             'title' => 'Beiträge',
@@ -105,9 +106,11 @@ final readonly class BeitraegeController
             'summen' => $summen,
             'gesamt' => count($alle),
             'anzahl' => count($gefiltert),
-            'zeilen' => array_slice($gefiltert, ($seite - 1) * self::PRO_SEITE, self::PRO_SEITE),
+            'zeilen' => $groesse->ausschnitt($gefiltert, $seite),
             'seite' => $seite,
-            'seiten' => $seiten,
+            'seiten' => $groesse->seiten(count($gefiltert)),
+            'groesse' => $groesse,
+            'formFelder' => ['jahr' => (string) $jahr, ...$status],
             'hier' => self::seitenAdresse($jahr, [...$abfrage, ...($seite > 1 ? ['seite' => (string) $seite] : [])]),
             'link' => static fn(array $aenderungen): string => self::seitenAdresse($jahr, array_filter(
                 [...$abfrage, ...$aenderungen],

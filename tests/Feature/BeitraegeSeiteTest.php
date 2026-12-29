@@ -105,6 +105,38 @@ final class BeitraegeSeiteTest extends AppTestCase
         self::assertStringContainsString('Heute bezahlt', $seite);
     }
 
+    /** "Je Seite" as on the members page, together with year and status (issue #158). */
+    public function testThePageSizeCanBeChosenAndStays(): void
+    {
+        for ($i = 1; $i <= 120; $i++) {
+            $this->beitrag($this->mitglied($i, sprintf('Person%03d', $i)));
+        }
+        $this->als(Rolle::Admin);
+        $haken = static fn(string $seite): int => substr_count($seite, 'name="bezahlt[]"');
+
+        $standard = $this->get('/app/beitraege', ['jahr' => '2026'])->body;
+        self::assertSame(50, $haken($standard));
+        self::assertStringContainsString('Seite 1 von 3</p>', $standard);
+        self::assertStringContainsString('href="/app/beitraege?jahr=2026&amp;seite=2"', $standard);
+
+        $zwei = $this->get('/app/beitraege', ['jahr' => '2026', 'status' => 'alle', 'anzahl' => '100', 'seite' => '2'])->body;
+        self::assertSame(20, $haken($zwei));
+        self::assertStringContainsString('Seite 2 von 2</p>', $zwei);
+        self::assertStringContainsString('href="/app/beitraege?jahr=2026&amp;status=alle&amp;anzahl=100"', $zwei, 'back to page 1');
+        self::assertStringContainsString('name="zurueck" value="/app/beitraege?jahr=2026&amp;status=alle&amp;anzahl=100&amp;seite=2"', $zwei, 'and after "bezahlt"');
+        self::assertStringContainsString('href="/app/beitraege?jahr=2025&amp;anzahl=100"', $zwei, 'the year before');
+        $form = substr($zwei, (int) strpos($zwei, '<form class="feld blaettern-anzahl"'));
+        $form = substr($form, 0, (int) strpos($form, '</form>'));
+        self::assertStringContainsString('<input type="hidden" name="jahr" value="2026">', $form);
+        self::assertStringContainsString('<input type="hidden" name="status" value="alle">', $form);
+        self::assertStringNotContainsString('name="seite"', $form);
+
+        $alle = $this->get('/app/beitraege', ['jahr' => '2026', 'anzahl' => 'alle'])->body;
+        self::assertSame(120, $haken($alle));
+        self::assertStringContainsString('Seite 1 von 1</p>', $alle);
+        self::assertSame(50, $haken($this->get('/app/beitraege', ['jahr' => '2026', 'anzahl' => '17'])->body));
+    }
+
     public function testAYearOutOfRangeIsNotCreated(): void
     {
         $this->mitglied(1, 'Musterfrau');

@@ -24,6 +24,10 @@ return [
                 'titel' => 'Nachname zuerst',
                 'text' => 'In der Liste „Alle Mitglieder“ steht jetzt der Nachname vor dem Vornamen, auf der Seite und in der exportierten Datei.',
             ],
+            [
+                'titel' => 'Einträge je Seite wählen',
+                'text' => 'Unter jeder Liste und auf der Seite „Beiträge“ wählen Sie jetzt bei „Je Seite“, wie viele Einträge Sie auf einmal sehen: 50, 100, 200 oder alle. Das kennen Sie schon von der Seite „Mitglieder“.',
+            ],
         ],
     ],
     '0.9.0' => [

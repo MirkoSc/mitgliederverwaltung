@@ -22,6 +22,8 @@
  * @var list<\App\Domain\JahresbeitragZeile> $zeilen
  * @var int $seite
  * @var int $seiten
+ * @var \App\Support\Seitengroesse $groesse
+ * @var array<string, string> $formFelder year and status, for the form "Je Seite"
  * @var string $hier
  * @var \Closure(array<string, string|null>): string $link
  * @var list<\App\Domain\Zahlweise> $zahlweisen
@@ -48,13 +50,13 @@ $statusEtikett = require __DIR__ . '/status-etikett.php';
 
 <nav class="blaettern" aria-label="Beitragsjahr">
     <?php if ($vorjahr !== null): ?>
-        <a class="knopf" href="<?= e(BeitraegeController::seitenAdresse($vorjahr)) ?>">Jahr <?= e($vorjahr) ?></a>
+        <a class="knopf" href="<?= e(BeitraegeController::seitenAdresse($vorjahr, $groesse->parameter())) ?>">Jahr <?= e($vorjahr) ?></a>
     <?php else: ?>
         <span></span>
     <?php endif; ?>
     <p class="blaettern-stand">Beitragsjahr <?= e($jahr) ?></p>
     <?php if ($folgejahr !== null): ?>
-        <a class="knopf" href="<?= e(BeitraegeController::seitenAdresse($folgejahr)) ?>">Jahr <?= e($folgejahr) ?></a>
+        <a class="knopf" href="<?= e(BeitraegeController::seitenAdresse($folgejahr, $groesse->parameter())) ?>">Jahr <?= e($folgejahr) ?></a>
     <?php else: ?>
         <span></span>
     <?php endif; ?>
@@ -94,11 +96,14 @@ $statusEtikett = require __DIR__ . '/status-etikett.php';
 
 <?php require __DIR__ . '/einzug.php'; ?>
 
-<section class="beitraege-liste" aria-labelledby="liste-titel">
+<section class="beitraege-liste" id="beitraege-liste" aria-labelledby="liste-titel">
     <h2 id="liste-titel">Beiträge <?= e($jahr) ?></h2>
 
     <form class="suche" method="get" action="<?= e(Navigation::BEITRAEGE) ?>">
         <input type="hidden" name="jahr" value="<?= e($jahr) ?>">
+        <?php foreach ($groesse->parameter() as $name => $wert): ?>
+            <input type="hidden" name="<?= e($name) ?>" value="<?= e($wert) ?>">
+        <?php endforeach; ?>
         <div class="filter">
             <div class="feld">
                 <label for="filter-status">Zeigen</label>
@@ -222,21 +227,14 @@ $statusEtikett = require __DIR__ . '/status-etikett.php';
             <input type="hidden" name="<?= e(BeitragsjahrController::VOLLSTAENDIG) ?>" value="1" form="mehrfach-bezahlt">
         <?php endif; ?>
 
-        <?php if ($seiten > 1): ?>
-            <nav class="blaettern" aria-label="Seiten der Liste">
-                <?php if ($seite > 1): ?>
-                    <a class="knopf" href="<?= e($link(['seite' => $seite > 2 ? (string) ($seite - 1) : null])) ?>">Vorherige Seite</a>
-                <?php else: ?>
-                    <span></span>
-                <?php endif; ?>
-                <p class="blaettern-stand">Seite <?= e($seite) ?> von <?= e($seiten) ?>, je Seite <?= e(BeitraegeController::PRO_SEITE) ?> Beiträge</p>
-                <?php if ($seite < $seiten): ?>
-                    <a class="knopf" href="<?= e($link(['seite' => (string) ($seite + 1)])) ?>">Nächste Seite</a>
-                <?php else: ?>
-                    <span></span>
-                <?php endif; ?>
-            </nav>
-        <?php endif; ?>
+        <?php
+        $seitenLink = static fn(int $nummer): string => 'href="' . e($link(['seite' => $nummer > 1 ? (string) $nummer : null])) . '"';
+        $formAdresse = Navigation::BEITRAEGE;
+        // Only the list is swapped: what is ticked for the direct debit above stays.
+        $formHtmx = 'hx-get="' . e(Navigation::BEITRAEGE) . '" hx-trigger="change from:find select, submit" hx-target="#beitraege-liste"'
+            . ' hx-select="#beitraege-liste" hx-swap="outerHTML" hx-push-url="true"';
+        require __DIR__ . '/../partials/blaettern.php';
+        ?>
     <?php endif; ?>
 </section>
 

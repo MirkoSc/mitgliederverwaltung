@@ -183,6 +183,17 @@ final readonly class Einbettung
     }
 
     /**
+     * The attributes of a GET form of the page, e.g. "Je Seite" (HTML,
+     * escaped): with htmx it swaps the embedding element on $ausloeser
+     * (hx-trigger) and pushes the address; without a target nothing.
+     */
+    public function formular(string $ausloeser): string
+    {
+        return $this->ziel === null ? '' : 'hx-get="' . e($this->pfad) . '" hx-trigger="' . e($ausloeser)
+            . '" hx-target="#' . e($this->ziel) . '" hx-swap="outerHTML" hx-push-url="true"';
+    }
+
+    /**
      * The attributes of a link to $adresse (HTML, escaped): with htmx it
      * swaps the embedding element and pushes the address. $fokus tells the
      * answer where the keyboard focus goes after the swap ('mitglied' =

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\App;
 
+use App\App\Mitglied\Einbettung;
 use App\Dienste;
 use App\Http\Request;
 use App\Http\Response;
@@ -15,10 +16,13 @@ use App\View\FlashArt;
 /**
  * The buttons "geehrt" and "Zurücknehmen" of the honours list
  * (docs/spec/09-listen-und-exporte.md section 2). Both roles. Answers with a
- * redirect to the list, with the same year and filter.
+ * redirect to the list as it was (field `zurueck`), else with the same year
+ * and filter.
  */
 final readonly class EhrungenController
 {
+    private const string LISTE = '/app/listen/ehrungen';
+
     public function __construct(private Dienste $dienste, private EhrungRepository $ehrungen)
     {
     }
@@ -45,6 +49,12 @@ final readonly class EhrungenController
             $this->dienste->session->flash('Dieses Mitglied ist für diese Stufe schon als geehrt vermerkt.', FlashArt::Warnung);
         }
 
+        // Back to the list as it was: page, size, order and opened person.
+        $zurueck = $r->feld('zurueck');
+        if (explode('?', $zurueck, 2)[0] === self::LISTE && Einbettung::istSicher($zurueck)) {
+            return Response::redirect($zurueck);
+        }
+
         $abfrage = [];
         if ($jahr >= 1900 && $jahr <= 2200) {
             $abfrage['jahr'] = (string) $jahr;
@@ -53,6 +63,6 @@ final readonly class EhrungenController
             $abfrage['nur_offene'] = '1';
         }
 
-        return Response::redirect('/app/listen/ehrungen' . ($abfrage === [] ? '' : '?' . http_build_query($abfrage)));
+        return Response::redirect(self::LISTE . ($abfrage === [] ? '' : '?' . http_build_query($abfrage)));
     }
 }

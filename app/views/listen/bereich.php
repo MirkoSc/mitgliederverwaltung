@@ -25,6 +25,7 @@ use App\Listen\FilterArt;
 use App\Listen\ListenFilter;
 use App\Listen\Spalte;
 use App\Listen\SpaltenTyp;
+use App\Support\Seitengroesse;
 
 $liste = $ansicht->liste;
 $ergebnis = $ansicht->ergebnis;
@@ -35,13 +36,14 @@ $hatAktion = array_filter($ansicht->zeilen, static fn(\App\Listen\ListenZeile $z
 $offen = $geoeffnet->id();
 
 /**
- * The address of this list with the current filters, order, page and
- * opened person, changed by $aenderungen (null removes a value). Empty,
- * unchecked and default values are left out.
+ * The state of this list - the current filters, order, page and opened
+ * person - changed by $aenderungen (null removes a value). Empty, unchecked
+ * and default values are left out.
  *
  * @param array<string, string|int|bool|null> $aenderungen
+ * @return array<string, string>
  */
-$link = static function (array $aenderungen = []) use ($pfad, $ansicht, $seite, $offen, $geoeffnet): string {
+$abfrage = static function (array $aenderungen = []) use ($ansicht, $seite, $offen, $geoeffnet): array {
     $abfrage = $ansicht->parameter($aenderungen, $seite);
     if ($offen !== null) {
         $abfrage['mitglied'] = (string) $offen;
@@ -50,7 +52,14 @@ $link = static function (array $aenderungen = []) use ($pfad, $ansicht, $seite, 
         }
     }
 
-    return $pfad . ($abfrage === [] ? '' : '?' . http_build_query($abfrage));
+    return $abfrage;
+};
+
+/** The same as an address. @param array<string, string|int|bool|null> $aenderungen */
+$link = static function (array $aenderungen = []) use ($pfad, $abfrage): string {
+    $parameter = $abfrage($aenderungen);
+
+    return $pfad . ($parameter === [] ? '' : '?' . http_build_query($parameter));
 };
 
 /** Attributes of a link that keeps the list and the person: swaps the whole area. */
@@ -105,6 +114,9 @@ $versteckt = static function () use ($ansicht): array {
                     <input type="hidden" name="sortierung" value="<?= e($ansicht->sortierung) ?>">
                     <?php if ($ansicht->absteigend): ?><input type="hidden" name="richtung" value="ab"><?php endif; ?>
                 <?php endif; ?>
+                <?php foreach ($ansicht->groesse->parameter() as $name => $wert): ?>
+                    <input type="hidden" name="<?= e($name) ?>" value="<?= e($wert) ?>">
+                <?php endforeach; ?>
                 <div class="filter">
                     <?php foreach ($liste->filter() as $filter): ?>
                         <?php /** @var ListenFilter $filter */ $wert = $ansicht->filter[$filter->name]; $id = 'filter-' . $filter->name; ?>
@@ -210,6 +222,7 @@ $versteckt = static function () use ($ansicht): array {
                                         <?php if ($zeile->aktion !== null): ?>
                                             <form method="post" action="<?= e($zeile->aktion->pfad) ?>">
                                                 <input type="hidden" name="_csrf" value="<?= e((string) $csrf) ?>">
+                                                <input type="hidden" name="zurueck" value="<?= e($link()) ?>">
                                                 <?php foreach ($zeile->aktion->felder as $name => $wert): ?>
                                                     <input type="hidden" name="<?= e($name) ?>" value="<?= e($wert) ?>">
                                                 <?php endforeach; ?>
@@ -224,21 +237,14 @@ $versteckt = static function () use ($ansicht): array {
                 </table>
             </div>
 
-            <?php if ($seiten > 1): ?>
-                <nav class="blaettern" aria-label="Seiten der Liste">
-                    <?php if ($seite > 1): ?>
-                        <a class="knopf" <?= $bleibt(['seite' => $seite - 1]) ?>>Vorherige Seite</a>
-                    <?php else: ?>
-                        <span></span>
-                    <?php endif; ?>
-                    <p class="blaettern-stand">Seite <?= e($seite) ?> von <?= e($seiten) ?>, je Seite <?= e(\App\Listen\ListenAnsicht::PRO_SEITE) ?> Einträge</p>
-                    <?php if ($seite < $seiten): ?>
-                        <a class="knopf" <?= $bleibt(['seite' => $seite + 1]) ?>>Nächste Seite</a>
-                    <?php else: ?>
-                        <span></span>
-                    <?php endif; ?>
-                </nav>
-            <?php endif; ?>
+            <?php
+            $groesse = $ansicht->groesse;
+            $seitenLink = static fn(int $nummer): string => $bleibt(['seite' => $nummer]);
+            $formAdresse = $pfad;
+            $formFelder = $abfrage(['seite' => null, Seitengroesse::PARAMETER => null]);
+            $formHtmx = $einbettung->formular('change from:find select, submit');
+            require __DIR__ . '/../partials/blaettern.php';
+            ?>
 
             <section class="listen-export" aria-labelledby="export-titel">
                 <h3 id="export-titel">Liste exportieren</h3>
