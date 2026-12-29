@@ -7,6 +7,9 @@
  * could go back from "Alle". Used by the lists and the fees; the members have
  * their own, whose select belongs to the search form.
  *
+ * A new page starts at the top of the table (`blaettern-ziel` in the CSS);
+ * the caller's links see to it.
+ *
  * "Je Seite" is a form of its own with the state of the list as hidden
  * fields: with htmx the change applies at once, without a script the button
  * sends it. A new size starts on page 1.

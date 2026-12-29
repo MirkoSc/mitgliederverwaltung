@@ -1321,6 +1321,13 @@ textarea:disabled {
     color: var(--farbe-gedaempft);
 }
 
+/* Where a new page of a list starts: its table, below the header. The whole
+   height of the header, also while it is slid away on a phone - scrolling
+   up to here brings it back. */
+.inhalt .blaettern-ziel {
+    scroll-margin-top: calc(var(--kopf-hoehe, 0px) + var(--abstand-3));
+}
+
 /* "Seite x von y" and "Je Seite" between Vorherige and Nächste. */
 .blaettern-mitte {
     display: flex;

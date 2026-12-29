@@ -162,7 +162,7 @@
         <?php /* The live region; a search updates its text (ergebnis.php). */ ?>
         <p class="nur-lesehilfe" id="suche-stand" role="status"><?= e($ergebnis->stand()) ?></p>
 
-        <div id="mitglieder-ergebnis">
+        <div id="mitglieder-ergebnis" class="blaettern-ziel">
             <?php require __DIR__ . '/ergebnis.php'; ?>
         </div>
     </div>
