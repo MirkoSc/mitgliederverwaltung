@@ -100,7 +100,7 @@ final class ListenMitgliedTest extends AppTestCase
 
         self::assertSame(200, $antwort->status);
         self::assertStringStartsWith('<div class="geteilt geteilt-mit-detail" id="listen-bereich">', ltrim($antwort->body));
-        self::assertStringNotContainsString('<nav class="reiter" aria-label="Listen">', $antwort->body);
+        self::assertStringNotContainsString('<nav class="reiter reiter-dicht" aria-label="Listen">', $antwort->body);
         self::assertStringNotContainsString('<html', $antwort->body);
     }
 
@@ -146,7 +146,7 @@ final class ListenMitgliedTest extends AppTestCase
         $seite = $this->get('/app/listen/geburtstage', ['mitglied' => (string) $id])->body;
 
         self::assertStringContainsString('<html lang="de" class="modus-barrierefrei">', $seite);
-        self::assertStringContainsString('<nav class="reiter" aria-label="Listen">', $seite);
+        self::assertStringContainsString('<nav class="reiter reiter-dicht" aria-label="Listen">', $seite);
         self::assertStringContainsString('<a href="/app/listen/geburtstage" aria-current="page">Geburtstage</a>', $seite);
         self::assertStringContainsString('<a href="/app/listen/ehrungen">Ehrungen</a>', $seite);
         self::assertLessThan(strpos($seite, 'id="mitglied-titel"'), strpos($seite, 'id="liste-titel"'), 'the person follows the list in the document order');

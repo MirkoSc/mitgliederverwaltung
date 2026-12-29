@@ -1389,6 +1389,15 @@ textarea:disabled {
     outline-offset: calc(-1 * var(--fokus-breite));
 }
 
+/* Many tabs (the lists): closer together, so all fit side by side on the PC. */
+.reiter-dicht ul {
+    gap: 0;
+}
+
+html:not(.modus-barrierefrei) .reiter-dicht a {
+    padding: 0 var(--abstand-3);
+}
+
 /* Barrierefrei-Modus: the tabs wrap instead of scrolling sideways (#153),
    so every tab is fully visible. Each tab is a closed box; the base line
    sits under the last row as a border of the list, never through a row. */
