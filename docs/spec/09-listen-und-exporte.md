@@ -59,7 +59,7 @@ Gesamtexport mit Häkchen „Ehemalige einschließen".
   (Geburtstage, Ehrungen) rechnet PHP.
 - Die Seite sortiert zusätzlich per Klick auf die Spaltenüberschrift
   (in PHP über die gelieferten Zeilen, leere Zellen zuletzt) und blättert
-  in Seiten zu 50. Der Export enthält immer **alle** Zeilen der Auswahl in
+  in Seiten zu 50, wählbar 100, 200 oder alle („Je Seite", 06 §3, #158). Der Export enthält immer **alle** Zeilen der Auswahl in
   der angezeigten Reihenfolge.
 - Der Export ist ein `POST` (`/app/listen/<liste>/export`, CSRF-geschützt):
   er schreibt einen Audit-Eintrag und darf nicht durch einen vorgeladenen

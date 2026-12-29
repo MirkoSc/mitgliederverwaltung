@@ -79,7 +79,8 @@ Ein **Jahresbeitrag** je Mitglied und Jahr: Betrag, Status, Vermerke.
 - Seite **Beiträge** (`/app/beitraege?jahr=`): Jahr wählen, Stand des
   Jahres (offen / im Einzug / bezahlt mit Anzahl und Summe), Knopf
   „Beiträge für <Jahr> erzeugen", darunter die Beiträge des Jahres
-  (Vorgabe: offene, je mit „Heute bezahlt" samt Zahlweise). Jeder Beitrag
+  (Vorgabe: offene, je mit „Heute bezahlt" samt Zahlweise; „Je Seite" 50,
+  100, 200 oder alle wie bei den Listen, 06 §3). Jeder Beitrag
   hat eine eigene Seite (`/app/beitraege/<id>`) für Betrag, bezahlt,
   Rücklastschrift und Vermerke; Reiter und Liste verlinken dorthin.
 

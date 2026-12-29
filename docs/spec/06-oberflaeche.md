@@ -183,11 +183,15 @@ der Kopf nicht.
 
 - Listen: Tabelle am PC, Karten untereinander am Handy; Sortierung durch
   Klick auf die Spaltenüberschrift; bei 700 Mitgliedern genügt Blättern
-  in Seiten zu 50; die Mitgliederliste bietet dazu „Je Seite" bis „Alle"
-  (Parameter `anzahl`, `alle` = eine Seite). Das Auswahlfeld sitzt in der
-  Blätterleiste zwischen „Vorherige Seite" und „Nächste Seite", neben „Seite
-  x von y", und gehört per `form`-Attribut zum Suchformular: mit htmx wirkt
-  die Änderung sofort, ohne Skript der Knopf „Übernehmen". Die Leiste
+  in Seiten zu 50; Mitglieder, Listen und Beiträge bieten dazu „Je Seite":
+  50, 100, 200 oder „Alle" (`App\Support\Seitengroesse`, Parameter `anzahl`,
+  `alle` = eine Seite, 50 steht nicht in der Adresse). Das Auswahlfeld sitzt
+  in der Blätterleiste zwischen „Vorherige Seite" und „Nächste Seite", neben
+  „Seite x von y". Bei den Mitgliedern gehört es per `form`-Attribut zum
+  Suchformular, bei Listen und Beiträgen ist es ein eigenes kleines Formular
+  (`partials/blaettern.php`, #158): mit htmx wirkt die Änderung sofort, ohne
+  Skript mit dem Knopf „Suchen" bzw. „Übernehmen". Eine neue Anzahl beginnt
+  auf Seite 1. Die Leiste
   erscheint auch bei nur einer Seite, sobald eine größere Anzahl gewählt ist
   (sonst käme man von „Alle" nicht zurück).
 - Formulare: einspaltig am Handy, zweispaltig am PC; das lange Formular

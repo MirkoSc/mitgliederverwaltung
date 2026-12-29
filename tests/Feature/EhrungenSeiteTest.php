@@ -56,6 +56,19 @@ final class EhrungenSeiteTest extends AppTestCase
         }
     }
 
+    /** Page, size and order stay after "geehrt"; never to another page. */
+    public function testTheAnswerLeadsBackToTheListAsItWas(): void
+    {
+        $this->als(Rolle::Admin);
+        $felder = ['mitglied' => '0', 'stufe' => '0', 'jahr' => '2027'];
+
+        $hier = '/app/listen/ehrungen?jahr=2027&sortierung=name&seite=2&anzahl=100';
+        self::assertWeiterleitungNach($hier, $this->post('/app/listen/ehrungen/vermerk', $felder + ['zurueck' => $hier]));
+        foreach (['https://example.org/', '//example.org', '/app/mitglieder', '/app/listen/ehrungen?x=//example.org'] as $fremd) {
+            self::assertWeiterleitungNach('/app/listen/ehrungen?jahr=2027', $this->post('/app/listen/ehrungen/vermerk', $felder + ['zurueck' => $fremd]));
+        }
+    }
+
     public function testPostNeedsTheCsrfToken(): void
     {
         $this->als(Rolle::Vorstand);

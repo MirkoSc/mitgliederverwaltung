@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain;
 
+use App\Support\Seitengroesse;
+
 /**
  * What the member list shows: the search text, the filters, the sort order
  * and the page (docs/spec/06-oberflaeche.md section 2, 07 section 8).
@@ -17,13 +19,10 @@ final readonly class MitgliederFilter
     use Kopierbar;
 
     /** 50 per page are enough for a club (06 section 3) - the default. */
-    public const int SEITENGROESSE = 50;
+    public const int SEITENGROESSE = Seitengroesse::STANDARD;
 
     /** What "Je Seite" offers; 0 means all members on one page. */
-    public const array ANZAHLEN = [50, 100, 200, 0];
-
-    /** The URL value of "all on one page". */
-    private const string ALLE = 'alle';
+    public const array ANZAHLEN = Seitengroesse::ANZAHLEN;
 
     /** Suffix of the sort value for descending order ("name-ab"). */
     private const string ABSTEIGEND = '-ab';
@@ -64,7 +63,7 @@ final readonly class MitgliederFilter
                 ?? MitgliederSortierung::Name,
             absteigend: $absteigend,
             seite: max(1, self::id($daten, 'seite') ?? 1),
-            anzahl: self::anzahl(self::text($daten, 'anzahl')),
+            anzahl: Seitengroesse::aus(self::text($daten, Seitengroesse::PARAMETER))->anzahl,
             erweitert: ErweiterteSuche::aus($daten),
         );
     }
@@ -72,17 +71,7 @@ final readonly class MitgliederFilter
     /** The value of the URL parameter and the field "anzahl". */
     public function anzahlWert(): string
     {
-        return $this->anzahl === 0 ? self::ALLE : (string) $this->anzahl;
-    }
-
-    private static function anzahl(string $wert): int
-    {
-        if ($wert === self::ALLE) {
-            return 0;
-        }
-        $zahl = preg_match('/^[1-9][0-9]{0,4}$/D', $wert) === 1 ? (int) $wert : self::SEITENGROESSE;
-
-        return in_array($zahl, self::ANZAHLEN, true) ? $zahl : self::SEITENGROESSE;
+        return Seitengroesse::wertVon($this->anzahl);
     }
 
     /**

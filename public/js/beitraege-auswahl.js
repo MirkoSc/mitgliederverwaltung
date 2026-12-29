@@ -259,6 +259,14 @@
             umschalt = false;
         });
         Array.prototype.forEach.call(document.querySelectorAll('[data-mehrfach-auswahl]'), gruppeEinrichten);
+        // "Je Seite" swaps the list by htmx: its group is new, the others stay.
+        // The first htmx:load is the page itself (body), set up just above.
+        document.addEventListener('htmx:load', function (ereignis) {
+            var neu = ereignis.detail.elt;
+            if (neu !== document.body) {
+                Array.prototype.forEach.call(neu.querySelectorAll('[data-mehrfach-auswahl]'), gruppeEinrichten);
+            }
+        });
     }
 
     if (document.readyState === 'loading') {

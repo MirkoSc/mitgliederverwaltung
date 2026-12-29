@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Listen;
 
 use App\Domain\Konto;
+use App\Support\Seitengroesse;
 
 /**
  * A list for one request: validated filter values and the sort order on top
@@ -14,8 +15,6 @@ use App\Domain\Konto;
  */
 final readonly class ListenAnsicht
 {
-    public const int PRO_SEITE = 50;
-
     /**
      * @param array<string, string|int|bool> $filter
      * @param list<ListenZeile> $zeilen all rows, sorted
@@ -27,6 +26,7 @@ final readonly class ListenAnsicht
         public ?string $sortierung,
         public bool $absteigend,
         public array $zeilen,
+        public Seitengroesse $groesse,
     ) {
     }
 
@@ -57,25 +57,24 @@ final readonly class ListenAnsicht
             $spalte?->schluessel,
             $absteigend,
             $spalte === null ? $ergebnis->zeilen : self::sortiert($ergebnis->zeilen, $spalte, $absteigend),
+            Seitengroesse::aus($eingabe[Seitengroesse::PARAMETER] ?? null),
         );
     }
 
     public function seitenzahl(): int
     {
-        return max(1, intdiv(count($this->zeilen) + self::PRO_SEITE - 1, self::PRO_SEITE));
+        return $this->groesse->seiten(count($this->zeilen));
     }
 
     /** The page to show: 1 to seitenzahl(), anything else is clamped. */
     public function seite(mixed $gewuenscht): int
     {
-        $nummer = is_string($gewuenscht) && preg_match('/^\d+$/D', $gewuenscht) === 1 ? (int) $gewuenscht : 1;
-
-        return min(max(1, $nummer), $this->seitenzahl());
+        return $this->groesse->seite($gewuenscht, count($this->zeilen));
     }
 
     /**
      * The state of this view as address parameters: the filters that differ
-     * from their default, the sort order and the page - nothing else, so the
+     * from their default, the sort order, the page and its size - nothing else, so the
      * address stays short and a person opened beside the list (06 section 5)
      * is added by whoever embeds the list. $aenderungen changes values
      * (null removes one); a changed value that equals its default is left
@@ -96,6 +95,7 @@ final readonly class ListenAnsicht
             'sortierung' => $this->sortierung,
             'richtung' => $this->absteigend ? 'ab' : null,
             'seite' => $seite !== null && $seite > 1 ? $seite : null,
+            ...$this->groesse->parameter(),
             ...$aenderungen,
         ];
         $abfrage = [];
@@ -112,7 +112,7 @@ final readonly class ListenAnsicht
     /** @return list<ListenZeile> */
     public function zeilenAufSeite(int $seite): array
     {
-        return array_slice($this->zeilen, ($seite - 1) * self::PRO_SEITE, self::PRO_SEITE);
+        return $this->groesse->ausschnitt($this->zeilen, $seite);
     }
 
     /**
