@@ -218,7 +218,8 @@ der Kopf nicht.
   `nebenspalte` entfällt neben dem Detail und im Barrierefrei-Modus),
   Blättern (`blaettern`), Leerzustand (`leer`), Reiter (`reiter`, Links mit
   `aria-current="page"`; eine Zeile, seitlich scrollbar – im Barrierefrei-Modus
-  bricht die Leiste um statt zu scrollen, #153), Liste neben Detail (`geteilt`, vom Server mit
+  bricht die Leiste um statt zu scrollen, #153; `reiter-dicht` rückt viele
+  Reiter enger zusammen, z. B. bei den Listen, #159), Liste neben Detail (`geteilt`, vom Server mit
   `geteilt-mit-detail` markiert, ohne Skript), Angaben (`angaben`),
   Ladeanzeige (`htmx-indicator`, `laedt`), Aufklappen (`aufklapper`).
 - **Aufklappen:** Was erst auf Wunsch erscheint, ist ein

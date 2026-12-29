@@ -108,22 +108,24 @@ final readonly class MitgliederListeRepository
 
     /**
      * Every member of the filter in its order, without paging, with the
-     * plain columns a list built from them may show (the list "Eigene
-     * Auswahl", 09 section 2, issue #146) - never bank or fee columns.
+     * plain columns a list built from them may show ("Eigene Auswahl" and
+     * "Ein- und Austritte", 09 section 2, issues #146 and #159) - never bank or fee columns.
      * Former members only as the filter says. Department names per member
      * in the order of the settings.
      *
      * @return list<array{id: int, mitgliedsnummer: int, nachname: string, vorname: string,
      *     geschlecht: ?string, geburtsdatum: ?\DateTimeImmutable, aktiv: bool, strasse: string,
      *     plz: string, ort: string, telefon: string, handy: string, email: string,
-     *     eintrittsdatum: ?\DateTimeImmutable, abteilungen: list<string>}>
+     *     eintrittsdatum: ?\DateTimeImmutable, austrittsdatum: ?\DateTimeImmutable,
+     *     austrittsgrund: string, abteilungen: list<string>}>
      */
     public function auswahl(MitgliederFilter $filter, ?\DateTimeImmutable $stichtag = null): array
     {
         [$bedingung, $werte] = $this->bedingungen($filter, $stichtag ?? new \DateTimeImmutable());
         $stmt = $this->pdo->prepare(
             'SELECT m.id, m.mitgliedsnummer, m.nachname, m.vorname, m.geschlecht, m.geburtsdatum, m.aktiv,
-                    m.strasse, m.plz, m.ort, m.telefon, m.handy, m.email, m.eintrittsdatum
+                    m.strasse, m.plz, m.ort, m.telefon, m.handy, m.email, m.eintrittsdatum,
+                    m.austrittsdatum, m.austrittsgrund
              FROM mitglied m LEFT JOIN beitragsart b ON b.id = m.beitragsart_id' . $bedingung
             . ' ORDER BY ' . self::reihenfolge($filter),
         );
@@ -151,6 +153,8 @@ final readonly class MitgliederListeRepository
                 'handy' => (string) $z['handy'],
                 'email' => (string) $z['email'],
                 'eintrittsdatum' => Zeilen::datum($z['eintrittsdatum']),
+                'austrittsdatum' => Zeilen::datum($z['austrittsdatum']),
+                'austrittsgrund' => (string) $z['austrittsgrund'],
                 'abteilungen' => $abteilungen[(int) $z['id']] ?? [],
             ],
             $zeilen,

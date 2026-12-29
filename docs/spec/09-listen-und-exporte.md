@@ -5,7 +5,7 @@ Seite „Listen" (06 §2) mit den Listen als Reitern oben, wenigen Filtern
 und einem Export-Knopf. `/app/listen` zeigt sofort die Geburtstage (hat
 das Konto diese Liste nicht, die erste, die es sehen darf); eine eigene
 Übersichtsseite gibt es nicht. Ehemalige sind überall ausgeblendet, außer beim
-Gesamtexport mit Häkchen „Ehemalige einschließen".
+Gesamtexport mit Häkchen „Ehemalige einschließen" und bei „Ein- und Austritte".
 
 ## 1. Gemeinsame Regeln
 
@@ -100,6 +100,7 @@ Export (csv, xlsx und PDF) zeigen genau das, was es liefert.
 | **Auffälligkeiten** | alle Hinweise aller Mitglieder (07 §6): Name, Hinweis | Art des Hinweises | alle (Hinweise zur Bankverbindung für Nur lesen nur als Kurzbezeichnung) |
 | **BLSV-Meldung** | §4 | Stichtag | alle |
 | **Alle Mitglieder** | Gesamtexport §5 | Ehemalige einschließen | alle (Beitragsspalten mit `beitraege.sehen`, Bankspalten nur mit `bankdaten.sehen` – nicht Nur lesen) |
+| **Ein- und Austritte** | Name, Vorname, Datum und die angehakten Spalten (unten), auch Ehemalige | Zeigen (Eintritte, Austritte, beide), Jahr (mit Vor/Zurück), Abteilung, Spalten | alle (keine Bank- und Beitragsspalten) |
 | **Eigene Auswahl** | Name, Vorname und die angehakten Spalten (unten) | Vorlage (Fußball, #147), Abteilung, Status, Geschlecht, Alter von/bis, Jahrgang von/bis, Spalten | alle (keine Bank- und Beitragsspalten) |
 
 ¹ Damit ein Brief geschrieben, ein Geschenk vorbeigebracht oder angerufen
@@ -187,6 +188,35 @@ Mannschaft ergibt sich **aus dem Jahrgang**. Nichts in den Einstellungen.
   Vorlage und Saison: „E-Jugend, Saison 2026/27 · Fußball · nur aktive ·
   Jahrgang 2016 bis 2017“. Dateiname `<vorlage>-<saison>`, z. B.
   `e-jugend-2026-27.pdf`.
+
+### Ein- und Austritte (#159)
+
+Wer in einem Jahr eingetreten oder ausgetreten ist, zum Ansehen und
+Exportieren (Mirko, 29.12.2026). Umsetzung `EinAustritteListe`, Schlüssel
+`ein-austritte`, Recht `listen.sehen`, eigener Reiter vor „Eigene Auswahl“.
+
+- **Filter:** **Zeigen** (Eintritte – Standard –, Austritte, Eintritte und
+  Austritte), **Jahr** (Standard laufendes Jahr, dazu Zurück/Vor),
+  **Abteilung** (alle oder eine), **Spalten** als Häkchen.
+- **Eintritte**: Eintrittsdatum vom 1.1. bis 31.12. des Jahres, auch wer
+  inzwischen ausgetreten ist. **Austritte**: Austrittsdatum in diesem Jahr,
+  **auch vermerkte in der Zukunft** (z. B. gekündigt zum 31.12.); solche
+  Zeilen tragen die Marke „vorgemerkt“. Das weicht bewusst von der Statistik
+  ab (§7), die nur erreichte Austritte zählt. Gelöschte Mitglieder (07)
+  fehlen, ebenso Eintritte ohne bekanntes Datum.
+- Bei „Eintritte und Austritte“ sagt die Spalte „Art“, was es ist; wer im
+  selben Jahr ein- und ausgetreten ist, steht zweimal in der Liste.
+- **Spalten:** Name, Vorname und das Eintritts- bzw. Austrittsdatum (bei
+  beiden „Art“ und „Datum“) immer; wählbar sind Austrittsgrund, Mitgliedsnummer,
+  Geburtsdatum, Geschlecht, Status (aktiv/passiv/ehemalig), Abteilungen,
+  Eintrittsdatum, Austrittsdatum, Straße, PLZ, Ort, Telefon, Handy, E-Mail.
+  **Vorbelegt:** Austrittsgrund, Geburtsdatum, Abteilungen. Der
+  Austrittsgrund erscheint nur, wenn Austritte gezeigt werden. Bank- und
+  Beitragsspalten werden nicht angeboten.
+- Sortiert nach Datum, dann Name. Über der Tabelle steht die Zahl
+  („2026: 12 Eintritte und 7 Austritte (3 davon vorgemerkt).“). Kopfzeile
+  des PDF z. B. „Austritte · Jahr 2026 · Gymnastik“, Dateiname
+  `eintritte-2026`, `austritte-2026` bzw. `ein-austritte-2026`.
 
 ### Auffälligkeiten
 
@@ -374,7 +404,13 @@ Vorname und den gewählten Spalten in derselben Reihenfolge, „noch dabei?“
 leer, ohne Wahl die Vorbelegung; ungültige Werte ignoriert; alle vier
 Rollen, keine Bank- oder Beitragsspalten auch per Parameter; Audit-Eintrag;
 Zeile öffnet das Mitglied auf der Listenseite – `EigeneAuswahlTest`,
-`ListenFilterZahlUndMehrfachTest`. Auffälligkeiten mit den
+`ListenFilterZahlUndMehrfachTest`. Ein- und Austritte (#159): Jahresgrenzen
+einschließlich, laufendes Jahr als Standard; Eintritte auch Ehemaliger,
+Austritte auch künftige mit „vorgemerkt“; beide zusammen mit „Art“ und zwei
+Zeilen je Person; Abteilung, Spaltenwahl, ungültige Werte; Ansicht, csv,
+xlsx und PDF mit denselben Spalten; alle vier Rollen ohne Bank- und
+Beitragsspalten; Audit-Eintrag; Zeile öffnet auch ein ehemaliges Mitglied –
+`EinAustritteTest`. „Je Seite“ (#158) – `ListenSeiteTest`. Auffälligkeiten mit den
 Karten-Hinweisen (#108): Filter je Art, Link öffnet den Reiter „Daten",
 gefundene Anschriften erscheinen nicht – `KarteSeiteTest`.
 Zu §7 (`MitgliederstatistikTest`, `BeitragsstatistikTest`,

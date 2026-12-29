@@ -15,7 +15,7 @@ $liste = $ansicht->liste;
 ?>
 <h1>Listen</h1>
 
-<nav class="reiter" aria-label="Listen">
+<nav class="reiter reiter-dicht" aria-label="Listen">
     <ul>
         <?php foreach ($listen as $eintrag): ?>
             <li><a href="/app/listen/<?= e($eintrag->schluessel()) ?>"<?= $eintrag->schluessel() === $liste->schluessel() ? ' aria-current="page"' : '' ?>><?= e($eintrag->titel()) ?></a></li>

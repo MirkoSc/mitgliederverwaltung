@@ -529,7 +529,8 @@ $detail = $gewaehlt !== null ? $mitglieder[$gewaehlt] : null;
     </ul>
 
     <h3>Viele Reiter</h3>
-    <p>Reichen die Reiter über die Breite, scrollt die Leiste im normalen Modus seitlich. Im Barrierefrei-Modus
+    <p>Reichen die Reiter über die Breite, scrollt die Leiste im normalen Modus seitlich.
+        Mit <code>reiter-dicht</code> stehen sie enger zusammen, wie bei den Listen. Im Barrierefrei-Modus
         bricht sie in mehrere Zeilen um; jeder Reiter ist ein eigener Kasten, der gewählte ist hinterlegt und
         unten dick markiert.</p>
     <nav class="reiter" aria-label="Beispiel mit vielen Reitern">
